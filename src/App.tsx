@@ -1,10 +1,13 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback, useRef } from 'react';
 import { Sliders, BarChart3, Cpu, Usb } from 'lucide-react';
 import { Header } from './components/Header';
 import { DataPanel } from './components/DataPanel';
 import { MechanicalPanel } from './components/MechanicalPanel';
-import { ChartsPanel } from './components/ChartsPanel';
 import { CncSimulatorPanel, ManualJogPosition } from './components/CncSimulatorPanel';
+
+const ChartsPanel = lazy(() =>
+  import('./components/ChartsPanel').then((mod) => ({ default: mod.ChartsPanel }))
+);
 import { GCodePanel } from './components/GCodePanel';
 import { SerialControlPanel } from './components/SerialControlPanel';
 import {
@@ -277,10 +280,18 @@ export default function App() {
         {/* Tab 2: Graphs & FFT Spectrum */}
         {activeTab === 'charts' && (
           <div className="space-y-6">
-            <ChartsPanel
-              result={processingResult}
-              safeLimit={safeLimit}
-            />
+            <Suspense
+              fallback={
+                <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">
+                  Memuat grafik sinyal dan spektrum FFT...
+                </div>
+              }
+            >
+              <ChartsPanel
+                result={processingResult}
+                safeLimit={safeLimit}
+              />
+            </Suspense>
           </div>
         )}
 
