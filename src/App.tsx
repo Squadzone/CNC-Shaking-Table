@@ -330,8 +330,9 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-900 bg-slate-950 py-4 px-4 text-center text-[11px] text-slate-500">
+      <footer className="border-t border-slate-900 bg-slate-950 py-4 px-4 text-center text-[11px] text-slate-500 space-y-1">
         <p>MiniSEED to CNC GRBL Shaking Table — Kontrol Meja Getar Gempa 2-Sumbu berbasis GRBL 1.1</p>
+        <p className="text-slate-400 font-medium">Created by Yanuar Harry © 2026</p>
       </footer>
     </div>
   );
