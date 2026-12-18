@@ -1,0 +1,6 @@
+{
+  "name": "MiniSEED to CNC GRBL Shaking Table",
+  "description": "Konversi sinyal gempa MiniSEED menjadi G-Code CNC GRBL 2-sumbu dengan visualisasi spektrum FFT, kontrol Web Serial, dan simulasi meja getar gempa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
