@@ -573,3 +573,162 @@ export async function parseUploadedMiniSEED(file: File): Promise<EarthquakeData>
   const bundle = parseMiniSEEDBinary(uint8);
   return buildEarthquakeDataFromChannels(bundle.channels, bundle.defaultMapping);
 }
+
+export interface MiniSEEDTimedRecord {
+  id: string;
+  network: string;
+  station: string;
+  location: string;
+  channel: string;
+  samplingRate: number;
+  startTimeMs: number;
+  samples: number[];
+}
+
+function seedBtimeToEpochMs(
+  year: number,
+  dayOfYear: number,
+  hour: number,
+  min: number,
+  sec: number,
+  frac0001: number
+): number {
+  if (year < 1970 || year > 2100 || dayOfYear < 1 || dayOfYear > 366) {
+    return Date.now();
+  }
+  const baseUtc = Date.UTC(year, 0, dayOfYear, hour, min, sec);
+  return baseUtc + frac0001 / 10;
+}
+
+/**
+ * Decode one or more MiniSEED records preserving each record's UTC startTimeMs.
+ * Suitable for realtime 512-byte SeedLink packets and FDSNWS dataselect segments.
+ */
+export function decodeMiniSEEDRecordsWithTime(uint8: Uint8Array): MiniSEEDTimedRecord[] {
+  if (uint8.length < 48) return [];
+
+  const view = new DataView(uint8.buffer, uint8.byteOffset, uint8.byteLength);
+  const decoder = new TextDecoder('ascii');
+  const records: MiniSEEDTimedRecord[] = [];
+  let offset = 0;
+
+  while (offset + 48 <= uint8.length) {
+    const station = decoder.decode(uint8.slice(offset + 8, offset + 13)).trim();
+    const location = decoder.decode(uint8.slice(offset + 13, offset + 15)).trim() || '';
+    const channel = decoder.decode(uint8.slice(offset + 15, offset + 18)).trim();
+    const network = decoder.decode(uint8.slice(offset + 18, offset + 20)).trim();
+
+    if (!station || !channel || !network) {
+      offset += 512;
+      continue;
+    }
+
+    const locNorm = location || '00';
+    const id = `${network}.${station}.${locNorm}.${channel}`;
+
+    const yearBE = view.getUint16(offset + 20, false);
+    const littleEndianHeader = yearBE < 1900 || yearBE > 2100;
+
+    const year = view.getUint16(offset + 20, littleEndianHeader);
+    const dayOfYear = view.getUint16(offset + 22, littleEndianHeader);
+    const hour = uint8[offset + 24];
+    const min = uint8[offset + 25];
+    const sec = uint8[offset + 26];
+    const frac0001 = view.getUint16(offset + 28, littleEndianHeader);
+    const startTimeMs = seedBtimeToEpochMs(year, dayOfYear, hour, min, sec, frac0001);
+
+    const numSamples = view.getUint16(offset + 30, littleEndianHeader);
+    const rateFactor = view.getInt16(offset + 32, littleEndianHeader);
+    const rateMult = view.getInt16(offset + 34, littleEndianHeader);
+    const dataOffsetRaw = view.getUint16(offset + 44, littleEndianHeader);
+    const firstBlocketteOffset = view.getUint16(offset + 46, littleEndianHeader);
+
+    let recRate = 20;
+    if (rateFactor > 0 && rateMult > 0) {
+      recRate = rateFactor * rateMult;
+    } else if (rateFactor > 0 && rateMult < 0) {
+      recRate = rateFactor / Math.abs(rateMult);
+    } else if (rateFactor < 0 && rateMult > 0) {
+      recRate = rateMult / Math.abs(rateFactor);
+    } else if (rateFactor < 0 && rateMult < 0) {
+      recRate = 1 / (Math.abs(rateFactor) * Math.abs(rateMult));
+    }
+    const samplingRate = recRate > 0 && recRate <= 2000 ? recRate : 20;
+
+    let encoding = 3;
+    let wordLittleEndian = littleEndianHeader;
+    let recordSize = 512;
+
+    let blkOffset = firstBlocketteOffset;
+    let guard = 0;
+    while (blkOffset >= 48 && offset + blkOffset + 8 <= uint8.length && guard < 10) {
+      guard++;
+      const blkType = view.getUint16(offset + blkOffset, littleEndianHeader);
+      const nextBlk = view.getUint16(offset + blkOffset + 2, littleEndianHeader);
+      if (blkType === 1000) {
+        encoding = uint8[offset + blkOffset + 4];
+        wordLittleEndian = uint8[offset + blkOffset + 5] === 0;
+        const recExp = uint8[offset + blkOffset + 6];
+        if (recExp >= 8 && recExp <= 16) {
+          recordSize = 1 << recExp;
+        }
+        break;
+      }
+      if (nextBlk === 0 || nextBlk <= blkOffset) break;
+      blkOffset = nextBlk;
+    }
+
+    const dataOffset = dataOffsetRaw >= 48 && dataOffsetRaw < recordSize ? dataOffsetRaw : 64;
+    const recordEnd = Math.min(uint8.length, offset + recordSize);
+    const targetSamples =
+      numSamples > 0 ? numSamples : Math.floor((recordEnd - (offset + dataOffset)) / 4);
+
+    let recSamples: number[] = [];
+    if (encoding === 10 || encoding === 11) {
+      recSamples = decodeSteim(
+        uint8,
+        offset + dataOffset,
+        recordEnd,
+        targetSamples,
+        wordLittleEndian,
+        encoding === 11
+      );
+    } else if (encoding === 1) {
+      for (let p = offset + dataOffset; p + 2 <= recordEnd && recSamples.length < targetSamples; p += 2) {
+        recSamples.push(view.getInt16(p, wordLittleEndian));
+      }
+    } else if (encoding === 4) {
+      for (let p = offset + dataOffset; p + 4 <= recordEnd && recSamples.length < targetSamples; p += 4) {
+        const val = view.getFloat32(p, wordLittleEndian);
+        if (isFinite(val)) recSamples.push(val);
+      }
+    } else if (encoding === 5) {
+      for (let p = offset + dataOffset; p + 8 <= recordEnd && recSamples.length < targetSamples; p += 8) {
+        const val = view.getFloat64(p, wordLittleEndian);
+        if (isFinite(val)) recSamples.push(val);
+      }
+    } else {
+      for (let p = offset + dataOffset; p + 4 <= recordEnd && recSamples.length < targetSamples; p += 4) {
+        const val = view.getInt32(p, wordLittleEndian);
+        if (!isNaN(val) && Math.abs(val) < 2e9) recSamples.push(val);
+      }
+    }
+
+    if (recSamples.length > 0) {
+      records.push({
+        id,
+        network,
+        station,
+        location: locNorm,
+        channel,
+        samplingRate,
+        startTimeMs,
+        samples: recSamples,
+      });
+    }
+
+    offset += recordSize;
+  }
+
+  return records;
+}

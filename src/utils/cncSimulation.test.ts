@@ -14,6 +14,7 @@ import {
   selectBestComponents,
 } from './mseedParser';
 import { processEarthquakeSignal } from './signalProcessing';
+import { projectIso, getVisualDisplacement } from './cncIsometricRenderer';
 
 test('parseGCodeToSegments parses G0 and G1 moves with correct distance and duration', () => {
   const lines = [
@@ -191,4 +192,20 @@ test('antiStallScale preserves waveform frequency while eliminating feedrate cla
   // Buffer segment optimization still matches real-time earthquake duration
   const parsed = parseGCodeToSegments(withGuard.gcodeLines, baseParams.maxFeedrate);
   assert.ok(Math.abs(parsed.totalDurationSec - 12.0) < 0.25);
+});
+
+test('projectIso and getVisualDisplacement map axes cleanly and clamp visual travel', () => {
+  const cam = { originX: 300, originY: 200, scale: 1 };
+  const p0 = projectIso({ x: 0, y: 0, z: 0 }, cam);
+  const px = projectIso({ x: 100, y: 0, z: 0 }, cam);
+  const py = projectIso({ x: 0, y: 100, z: 0 }, cam);
+  const pz = projectIso({ x: 0, y: 0, z: 50 }, cam);
+
+  // +X goes down-right, +Y goes up-right, +Z goes straight up
+  assert.ok(px.x > p0.x && px.y > p0.y);
+  assert.ok(py.x > p0.x && py.y < p0.y);
+  assert.ok(pz.x === p0.x && pz.y < p0.y);
+
+  assert.deepEqual(getVisualDisplacement(3, -2, 4, 58), { vx: 12, vy: -8 });
+  assert.deepEqual(getVisualDisplacement(40, -50, 4, 58), { vx: 58, vy: -58 });
 });

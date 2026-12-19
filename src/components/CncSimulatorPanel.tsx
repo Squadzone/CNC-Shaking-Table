@@ -18,6 +18,7 @@ import {
   sampleSimulationAtTime,
   SimulationState,
 } from '../utils/cncSimulation';
+import { drawIsometricCncMachine } from '../utils/cncIsometricRenderer';
 import { JogControlPad } from './JogControlPad';
 
 export interface ManualJogPosition {
@@ -36,6 +37,8 @@ interface CncSimulatorPanelProps {
   externalStreamLine?: string | null;
   loadedFileName?: string | null;
   manualPosition?: ManualJogPosition | null;
+  isRealtimeStreaming?: boolean;
+  realtimeLabel?: string | null;
   onJog: (dx: number, dy: number, feedrate: number) => void;
   onGoOrigin: () => void;
 }
@@ -50,6 +53,8 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
   externalStreamLine,
   loadedFileName,
   manualPosition,
+  isRealtimeStreaming = false,
+  realtimeLabel = null,
   onJog,
   onGoOrigin,
 }) => {
@@ -65,6 +70,8 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState<number>(1);
   const [showTrail, setShowTrail] = useState(true);
+  const [viewMode, setViewMode] = useState<'iso' | 'top'>('iso');
+  const [visualZoom, setVisualZoom] = useState<number>(4);
   const [simState, setSimState] = useState<SimulationState>(() =>
     sampleSimulationAtTime([], 0, 0, safeLimit)
   );
@@ -74,6 +81,8 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
   const isPlayingRef = useRef<boolean>(false);
   const speedRef = useRef<number>(1);
   const showTrailRef = useRef<boolean>(true);
+  const viewModeRef = useRef<'iso' | 'top'>('iso');
+  const visualZoomRef = useRef<number>(4);
   const lastFrameTimeRef = useRef<number | null>(null);
   const lastUiSyncRef = useRef<number>(0);
   const liveTrailRef = useRef<Array<{ x: number; y: number }>>([]);
@@ -95,8 +104,34 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     showTrailRef.current = showTrail;
   }, [showTrail]);
 
-  // Reset simulation when MiniSEED data / G-code changes
   useEffect(() => {
+    viewModeRef.current = viewMode;
+  }, [viewMode]);
+
+  useEffect(() => {
+    visualZoomRef.current = visualZoom;
+  }, [visualZoom]);
+
+  // Reset simulation when static MiniSEED data / G-code changes;
+  // during realtime streaming, follow the latest tail of the 30s buffer continuously.
+  useEffect(() => {
+    if (isRealtimeStreaming && totalDurationSec > 0) {
+      const targetTime = Math.max(0, totalDurationSec - 0.1);
+      elapsedRef.current = targetTime;
+      if (!isSerialConnected) {
+        setIsPlaying(true);
+        isPlayingRef.current = true;
+      }
+      const latest = sampleSimulationAtTime(segments, totalDurationSec, targetTime, safeLimit);
+      const trail = showTrailRef.current ? buildTrailPoints(segments, targetTime, 180) : [];
+      if (canvasRef.current) {
+        drawMachine(canvasRef.current, latest, trail);
+      }
+      setSimState(latest);
+      simStateRef.current = latest;
+      return;
+    }
+
     elapsedRef.current = 0;
     liveTrailRef.current = [];
     setIsPlaying(false);
@@ -104,7 +139,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     const initial = sampleSimulationAtTime(segments, totalDurationSec, 0, safeLimit);
     setSimState(initial);
     simStateRef.current = initial;
-  }, [segments, totalDurationSec, safeLimit]);
+  }, [segments, totalDurationSec, safeLimit, isRealtimeStreaming, isSerialConnected]);
 
   // Draw CNC Shaking Table onto canvas
   const drawMachine = (
@@ -133,6 +168,21 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
 
     const w = cssWidth;
     const h = cssHeight;
+
+    if (viewModeRef.current === 'iso') {
+      drawIsometricCncMachine(
+        ctx,
+        w,
+        h,
+        state,
+        showTrailRef.current ? trail : [],
+        mechParams,
+        safeLimit,
+        visualZoomRef.current
+      );
+      ctx.restore();
+      return;
+    }
 
     ctx.fillStyle = '#020617';
     ctx.fillRect(0, 0, w, h);
@@ -519,7 +569,27 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     rafId = requestAnimationFrame(renderFrame);
 
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, segments, totalDurationSec, safeLimit, showTrail, mechParams, isSerialConnected, liveMachineStatus]);
+  }, [isPlaying, segments, totalDurationSec, safeLimit, showTrail, viewMode, visualZoom, mechParams, isSerialConnected, liveMachineStatus]);
+
+  // Re-render immediately when switching view mode or visual zoom while paused/connected
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    if (isSerialConnected && liveMachineStatus) {
+      drawMachine(
+        canvasRef.current,
+        simStateRef.current,
+        showTrailRef.current ? liveTrailRef.current : []
+      );
+    } else if (manualPosition && !isPlayingRef.current && elapsedRef.current === 0) {
+      drawMachine(
+        canvasRef.current,
+        simStateRef.current,
+        showTrailRef.current ? liveTrailRef.current : []
+      );
+    } else {
+      drawCurrentFrame();
+    }
+  }, [viewMode, visualZoom, showTrail]);
 
   // Keep canvas square and crisp across viewport resizes (desktop <-> mobile)
   useEffect(() => {
@@ -540,7 +610,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
 
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, [segments, totalDurationSec, safeLimit, mechParams, isSerialConnected, liveMachineStatus]);
+  }, [segments, totalDurationSec, safeLimit, mechParams, viewMode, visualZoom, isSerialConnected, liveMachineStatus]);
 
   const handleTogglePlay = () => {
     if (totalDurationSec <= 0 || isSerialConnected) return;
@@ -591,12 +661,19 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
 
         <span
           className={`text-xs px-3 py-1 rounded-full border font-medium flex items-center gap-1.5 shrink-0 ${
-            isSerialConnected
+            isRealtimeStreaming
+              ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40'
+              : isSerialConnected
               ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
               : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
           }`}
         >
-          {isSerialConnected ? (
+          {isRealtimeStreaming ? (
+            <>
+              <Radio className="w-3.5 h-3.5 text-cyan-300 animate-pulse" />
+              ● Live {realtimeLabel || 'SeedLink'} (Buffer 30 dtk)
+            </>
+          ) : isSerialConnected ? (
             <>
               <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
               Sinkron CNC Asli ({liveMachineStatus?.state || 'GRBL 1.1'})
@@ -612,11 +689,69 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Canvas Viewport */}
-        <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-3">
+        <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+            <div
+              role="group"
+              aria-label="Mode Tampilan Mesin CNC"
+              className="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 p-1 rounded-xl"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode('iso')}
+                aria-pressed={viewMode === 'iso'}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                  viewMode === 'iso'
+                    ? 'bg-emerald-600 text-white shadow'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Isometrik 3D
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('top')}
+                aria-pressed={viewMode === 'top'}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                  viewMode === 'top'
+                    ? 'bg-emerald-600 text-white shadow'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Tampak Atas 2D
+              </button>
+            </div>
+
+            {viewMode === 'iso' && (
+              <div
+                role="group"
+                aria-label="Skala Gerak Visual"
+                className="inline-flex items-center gap-1 text-[11px] text-slate-400"
+              >
+                <span className="hidden sm:inline mr-1">Perbesar Gerak:</span>
+                {([1, 4, 8] as const).map((z) => (
+                  <button
+                    key={z}
+                    type="button"
+                    onClick={() => setVisualZoom(z)}
+                    aria-pressed={visualZoom === z}
+                    className={`px-2 py-1 rounded-lg font-mono text-[11px] border transition-colors cursor-pointer ${
+                      visualZoom === z
+                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {z}×
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           <canvas
             ref={canvasRef}
             data-testid="cnc-simulator-canvas"
-            className="w-full h-80 sm:h-96 block rounded-xl"
+            className="w-full h-80 sm:h-96 block rounded-xl border border-slate-900"
           />
         </div>
 
