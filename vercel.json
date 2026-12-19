@@ -3,13 +3,37 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/seedlink/health.ts": {
+      "maxDuration": 10
+    },
+    "api/seedlink/catalog.ts": {
+      "maxDuration": 30
+    },
+    "api/seedlink/stream.ts": {
+      "maxDuration": 300
+    }
+  },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/api/seedlink/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-transform"
+        },
+        {
+          "key": "X-Accel-Buffering",
+          "value": "no"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [

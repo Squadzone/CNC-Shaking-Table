@@ -19,6 +19,11 @@ import {
   SEEDLINK_SERVER_PRESETS,
   SeedlinkServerPreset,
 } from '../utils/seedlink';
+import {
+  LATENCY_PROFILES,
+  LatencyProfileId,
+  PlayoutStatus,
+} from '../utils/realtimeMotion';
 
 export interface RealtimeStreamTelemetry {
   status: 'idle' | 'connecting' | 'streaming' | 'error';
@@ -32,6 +37,11 @@ export interface RealtimeStreamTelemetry {
   errorMessage: string | null;
   previewX: number[];
   previewY: number[];
+  playoutStatus?: PlayoutStatus;
+  playoutLatencySec?: number;
+  queueFillSec?: number;
+  tcpSessionCount?: number;
+  grblRxBytes?: number;
 }
 
 interface SeedlinkRealtimePanelProps {
@@ -41,6 +51,9 @@ interface SeedlinkRealtimePanelProps {
   transportMode: RealtimeTransportMode;
   onTransportModeChange: (mode: RealtimeTransportMode) => void;
   tcpProxyAvailable: boolean | null;
+  tcpProxyPlatform?: string | null;
+  latencyProfileId: LatencyProfileId;
+  onLatencyProfileChange: (id: LatencyProfileId) => void;
   networkFilter: string;
   onNetworkFilterChange: (value: string) => void;
   catalog: RealtimeStation[];
@@ -90,6 +103,9 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
   transportMode,
   onTransportModeChange,
   tcpProxyAvailable,
+  tcpProxyPlatform,
+  latencyProfileId,
+  onLatencyProfileChange,
   networkFilter,
   onNetworkFilterChange,
   catalog,
@@ -209,12 +225,14 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
             </span>
             {tcpProxyAvailable === false && (
               <span className="px-2.5 py-1 rounded-md border border-amber-500/30 bg-amber-500/10 text-amber-300 text-[11px]">
-                ▲ Mode FDSNWS HTTPS (Vercel/Statis)
+                ▲ Mode FDSNWS HTTPS
               </span>
             )}
             {tcpProxyAvailable === true && (
               <span className="px-2.5 py-1 rounded-md border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-[11px]">
-                Proxy TCP SeedLink aktif
+                {tcpProxyPlatform === 'vercel-nodejs'
+                  ? 'SeedLink TCP aktif (Vercel Node.js · rotasi 240 dtk)'
+                  : 'Proxy TCP SeedLink aktif'}
               </span>
             )}
           </div>
@@ -312,15 +330,46 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
           </div>
         </div>
 
-        <p className="text-[11px] text-slate-500 mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>{activePreset.description}</span>
-          <span className="font-mono text-slate-400">
-            TCP: {activePreset.seedlinkHost}:{activePreset.seedlinkPort}
-          </span>
-          <span className="font-mono text-slate-400 truncate max-w-full">
-            HTTPS: {activePreset.fdsnwsBaseUrl}
-          </span>
-        </p>
+        <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">
+              Profil Latensi:
+            </span>
+            <div
+              role="group"
+              aria-label="Profil Latensi Playout Realtime"
+              className="inline-flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800"
+            >
+              {LATENCY_PROFILES.map((prof) => {
+                const active = latencyProfileId === prof.id;
+                return (
+                  <button
+                    key={prof.id}
+                    type="button"
+                    disabled={isStreaming}
+                    aria-pressed={active}
+                    onClick={() => onLatencyProfileChange(prof.id)}
+                    className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors whitespace-nowrap disabled:opacity-60 ${
+                      active
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                    }`}
+                  >
+                    {prof.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <p className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-mono text-slate-400">
+              TCP: {activePreset.seedlinkHost}:{activePreset.seedlinkPort}
+            </span>
+            <span className="font-mono text-slate-400 truncate max-w-full">
+              {activePreset.fdsnwsBaseUrl}
+            </span>
+          </p>
+        </div>
       </section>
 
       {/* Asymmetric Split Console */}
@@ -601,42 +650,62 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                   </div>
                 )}
 
-                {/* 30-second sliding buffer telemetry */}
+                {/* Low-latency playout + 30s history telemetry */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] uppercase tracking-wider text-slate-500">
-                      Buffer Jendela
+                      Latensi Playout
                     </span>
-                    <span className="block font-mono tabular-nums text-base font-semibold text-slate-100 mt-0.5">
-                      {telemetry.bufferFillSec.toFixed(1)}
-                      <span className="text-[11px] text-slate-500 ml-1">
-                        / {telemetry.windowSeconds} dtk
-                      </span>
+                    <span className="block font-mono tabular-nums text-base font-semibold text-emerald-300 mt-0.5">
+                      {(telemetry.playoutLatencySec ?? 0).toFixed(1)}
+                      <span className="text-[11px] text-slate-500 ml-1">dtk</span>
                     </span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] uppercase tracking-wider text-slate-500">
-                      Paket Diterima
+                      Status Antrean
+                    </span>
+                    <span
+                      className={`block font-mono text-xs font-semibold mt-1 ${
+                        telemetry.playoutStatus === 'locked'
+                          ? 'text-emerald-300'
+                          : telemetry.playoutStatus === 'filling'
+                          ? 'text-cyan-300'
+                          : telemetry.playoutStatus === 'underrun'
+                          ? 'text-amber-300'
+                          : 'text-slate-400'
+                      }`}
+                    >
+                      {telemetry.playoutStatus === 'locked'
+                        ? '● Terkunci 60 FPS'
+                        : telemetry.playoutStatus === 'filling'
+                        ? '◌ Mengisi'
+                        : telemetry.playoutStatus === 'underrun'
+                        ? '▲ Menunggu'
+                        : '○ Siap'}
+                    </span>
+                  </div>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-500">
+                      Paket / Sesi
                     </span>
                     <span className="block font-mono tabular-nums text-base font-semibold text-cyan-300 mt-0.5">
                       {telemetry.packetCount}
+                      {(telemetry.tcpSessionCount ?? 0) > 0 && (
+                        <span className="text-[11px] text-slate-500 ml-1">
+                          (#{telemetry.tcpSessionCount})
+                        </span>
+                      )}
                     </span>
                   </div>
                   <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <span className="block text-[10px] uppercase tracking-wider text-slate-500">
-                      Sample Rate
+                      {isSerialConnected ? 'GRBL RX Buffer' : 'Sumber Aktif'}
                     </span>
-                    <span className="block font-mono tabular-nums text-base font-semibold text-slate-100 mt-0.5">
-                      {telemetry.sampleRate || selectedStation.pair?.samplingRate || 0}
-                      <span className="text-[11px] text-slate-500 ml-1">Hz</span>
-                    </span>
-                  </div>
-                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <span className="block text-[10px] uppercase tracking-wider text-slate-500">
-                      Sumber Aktif
-                    </span>
-                    <span className="block font-mono text-xs font-semibold text-slate-200 mt-1 truncate">
-                      {telemetry.activeTransport === 'tcp-proxy'
+                    <span className="block font-mono tabular-nums text-xs font-semibold text-slate-200 mt-1 truncate">
+                      {isSerialConnected
+                        ? `${telemetry.grblRxBytes ?? 0} / 128 B`
+                        : telemetry.activeTransport === 'tcp-proxy'
                         ? 'SeedLink TCP'
                         : telemetry.activeTransport === 'fdsnws-https'
                         ? 'FDSNWS HTTPS'

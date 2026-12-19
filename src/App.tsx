@@ -45,6 +45,17 @@ import {
   RealtimeTransportMode,
   SEEDLINK_SERVER_PRESETS,
 } from './utils/seedlink';
+import {
+  CausalSeismicState,
+  createCausalSeismicState,
+  createPlayoutQueue,
+  enqueueMotionSamples,
+  LATENCY_PROFILES,
+  LatencyProfileId,
+  MotionSample,
+  PlayoutQueueState,
+  stepCausalSeismicPair,
+} from './utils/realtimeMotion';
 
 type WorkspaceTab = 'data' | 'charts' | 'simulator' | 'serial' | 'realtime';
 
@@ -59,7 +70,7 @@ const TABS: Array<{ id: WorkspaceTab; label: string; shortLabel: string; icon: R
 const INITIAL_TELEMETRY: RealtimeStreamTelemetry = {
   status: 'idle',
   activeTransport: null,
-  statusMessage: 'Siap memulai aliran realtime 30 detik.',
+  statusMessage: 'Siap memulai aliran realtime rendah latensi.',
   packetCount: 0,
   bufferFillSec: 0,
   windowSeconds: 30,
@@ -68,6 +79,11 @@ const INITIAL_TELEMETRY: RealtimeStreamTelemetry = {
   errorMessage: null,
   previewX: [],
   previewY: [],
+  playoutStatus: 'idle',
+  playoutLatencySec: 0,
+  queueFillSec: 0,
+  tcpSessionCount: 0,
+  grblRxBytes: 0,
 };
 
 export default function App() {
@@ -117,7 +133,9 @@ export default function App() {
   // SeedLink Realtime dual-mode state
   const [selectedPresetId, setSelectedPresetId] = useState<string>(SEEDLINK_SERVER_PRESETS[0].id);
   const [transportMode, setTransportMode] = useState<RealtimeTransportMode>('auto');
+  const [latencyProfileId, setLatencyProfileId] = useState<LatencyProfileId>('fast');
   const [tcpProxyAvailable, setTcpProxyAvailable] = useState<boolean | null>(null);
+  const [tcpProxyPlatform, setTcpProxyPlatform] = useState<string | null>(null);
   const [networkFilter, setNetworkFilter] = useState<string>(
     SEEDLINK_SERVER_PRESETS[0].defaultNetworks.join(',')
   );
@@ -127,18 +145,27 @@ export default function App() {
   const [catalogSource, setCatalogSource] = useState<'fdsnws-https' | 'tcp-proxy' | null>(null);
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
   const [sendToGrbl, setSendToGrbl] = useState<boolean>(false);
+  const [grblRxBytes, setGrblRxBytes] = useState<number>(0);
   const [telemetry, setTelemetry] = useState<RealtimeStreamTelemetry>(INITIAL_TELEMETRY);
 
+  // Decoupled fast-path refs (never trigger heavy React/FFT work at 60 Hz)
   const ringBufferRef = useRef<RealtimeRingBufferState>(createSlidingBuffer(30));
+  const causalStateRef = useRef<CausalSeismicState | null>(null);
+  const playoutQueueRef = useRef<PlayoutQueueState | null>(null);
+  const lastCausalTimeMsRef = useRef<number>(0);
+  const tcpSessionCountRef = useRef<number>(0);
+
   const eventSourceRef = useRef<EventSource | null>(null);
   const pollTimerRef = useRef<number | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const lastUiCommitRef = useRef<number>(0);
-  const lastGrblSentRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 });
+  const reconnectTimerRef = useRef<number | null>(null);
+  const lastSlowCommitRef = useRef<number>(0);
   const isRealtimeActiveRef = useRef<boolean>(false);
 
   const activePreset =
     SEEDLINK_SERVER_PRESETS.find((p) => p.id === selectedPresetId) || SEEDLINK_SERVER_PRESETS[0];
+  const activeLatencyProfile =
+    LATENCY_PROFILES.find((p) => p.id === latencyProfileId) || LATENCY_PROFILES[1];
 
   const isRealtimeStreaming =
     telemetry.status === 'streaming' || telemetry.status === 'connecting';
@@ -147,21 +174,30 @@ export default function App() {
     isRealtimeActiveRef.current = isRealtimeStreaming;
   }, [isRealtimeStreaming]);
 
-  // Probe whether backend TCP SeedLink proxy exists (falls back cleanly to FDSNWS HTTPS on Vercel static deploys)
+  // Keep telemetry RX bytes indicator live when connected
+  useEffect(() => {
+    setTelemetry((prev) => (prev.grblRxBytes === grblRxBytes ? prev : { ...prev, grblRxBytes }));
+  }, [grblRxBytes]);
+
+  // Probe whether backend SeedLink TCP proxy exists (Vercel Node.js or Express local)
   useEffect(() => {
     let cancelled = false;
     fetch('/api/seedlink/health', { cache: 'no-store' })
       .then(async (res) => {
-        if (!res.ok) return false;
+        if (!res.ok) return { available: false, platform: null as string | null };
         const ct = res.headers.get('content-type') || '';
-        if (!ct.includes('application/json')) return false;
+        if (!ct.includes('application/json')) return { available: false, platform: null as string | null };
         const data = await res.json();
-        return Boolean(data?.available);
+        return {
+          available: Boolean(data?.available),
+          platform: typeof data?.platform === 'string' ? data.platform : null,
+        };
       })
-      .catch(() => false)
-      .then((available) => {
+      .catch(() => ({ available: false, platform: null as string | null }))
+      .then(({ available, platform }) => {
         if (!cancelled) {
           setTcpProxyAvailable(available);
+          setTcpProxyPlatform(platform);
         }
       });
     return () => {
@@ -170,6 +206,10 @@ export default function App() {
   }, []);
 
   const stopRealtimeStream = useCallback((silent = false) => {
+    if (reconnectTimerRef.current !== null) {
+      window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
       eventSourceRef.current = null;
@@ -187,6 +227,7 @@ export default function App() {
       setTelemetry((prev) => ({
         ...prev,
         status: 'idle',
+        playoutStatus: 'idle',
         statusMessage: 'Aliran realtime dihentikan.',
       }));
     }
@@ -197,6 +238,23 @@ export default function App() {
       stopRealtimeStream(true);
     };
   }, [stopRealtimeStream]);
+
+  // Light UI telemetry sync (~4 Hz) so Live tab displays current playout latency & queue state
+  useEffect(() => {
+    if (!isRealtimeStreaming) return;
+    const id = window.setInterval(() => {
+      const q = playoutQueueRef.current;
+      if (!q) return;
+      setTelemetry((prev) => ({
+        ...prev,
+        playoutStatus: q.status,
+        playoutLatencySec: q.latestLatencySec,
+        queueFillSec: q.fillSec,
+        tcpSessionCount: tcpSessionCountRef.current,
+      }));
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [isRealtimeStreaming]);
 
   const applyEarthquakeData = useCallback((eq: EarthquakeData, fileName: string) => {
     setChannels(eq.channels);
@@ -213,7 +271,7 @@ export default function App() {
     applyEarthquakeData(realistic, 'IA_BBJI_00_3Komponen_Gempa.mseed');
   }, [applyEarthquakeData]);
 
-  // Recalculate signal processing when data or params change
+  // Recalculate batch signal processing (Charts, FFT, G-Code export)
   const processData = useCallback(() => {
     if (!rawEarthquakeData || rawEarthquakeData.time.length === 0) return;
     const result = processEarthquakeSignal(rawEarthquakeData, signalParams, mechParams);
@@ -226,42 +284,20 @@ export default function App() {
 
   const safeLimit = Math.max(10, mechParams.tableSize / 2 - mechParams.safetyMargin);
 
-  // Forward latest safe displacement to physical GRBL when enabled during realtime streaming
+  // Sync live causal processor bounds if user adjusts safeLimit / manualScale / cutoff while streaming
   useEffect(() => {
-    if (!isRealtimeStreaming || !sendToGrbl || !isSerialConnected || !processingResult) return;
-    if (processingResult.dispX.length === 0) return;
-
-    const now = performance.now();
-    if (now - lastGrblSentRef.current.time < 450) return;
-
-    const lastIdx = processingResult.dispX.length - 1;
-    const rawX = processingResult.dispX[lastIdx];
-    const rawY = processingResult.dispY[lastIdx];
-    const targetX = Math.max(-safeLimit, Math.min(safeLimit, rawX));
-    const targetY = Math.max(-safeLimit, Math.min(safeLimit, rawY));
-
-    if (
-      Math.hypot(targetX - lastGrblSentRef.current.x, targetY - lastGrblSentRef.current.y) < 0.05
-    ) {
-      return;
-    }
-
-    const feed = Math.max(120, Math.min(mechParams.maxFeedrate, Math.round(processingResult.peakRequiredFeedrate || 600)));
-    const cmd = `G1 X${targetX.toFixed(3)} Y${targetY.toFixed(3)} F${feed}`;
-    lastGrblSentRef.current = { time: now, x: targetX, y: targetY };
-    const nextSeq = cmdSeqRef.current++;
-    setCommandTrigger({ seq: nextSeq, cmd });
-  }, [
-    isRealtimeStreaming,
-    sendToGrbl,
-    isSerialConnected,
-    processingResult,
-    safeLimit,
-    mechParams.maxFeedrate,
-  ]);
+    const cs = causalStateRef.current;
+    if (!cs) return;
+    cs.safeLimit = Math.max(5, safeLimit);
+    cs.maxFeedrate = Math.max(100, mechParams.maxFeedrate);
+    cs.manualScale = signalParams.manualScale;
+    cs.unit = signalParams.unit;
+  }, [safeLimit, mechParams.maxFeedrate, signalParams.manualScale, signalParams.unit]);
 
   const handleLoadSynthetic = (mode: '3c' | '1c') => {
     stopRealtimeStream(true);
+    playoutQueueRef.current = null;
+    causalStateRef.current = null;
     setTelemetry(INITIAL_TELEMETRY);
     const realistic = generateRealisticEarthquake(mode, 24, 100);
     const label =
@@ -274,6 +310,8 @@ export default function App() {
   const handleFileUpload = async (file: File) => {
     try {
       stopRealtimeStream(true);
+      playoutQueueRef.current = null;
+      causalStateRef.current = null;
       setTelemetry(INITIAL_TELEMETRY);
       const parsed = await parseUploadedMiniSEED(file);
       applyEarthquakeData(parsed, file.name);
@@ -347,7 +385,7 @@ export default function App() {
           });
           if (nets.length > 0) params.set('network', nets.join(','));
           const res = await fetch(`/api/seedlink/catalog?${params.toString()}`, {
-            signal: AbortSignal.timeout(12000),
+            signal: AbortSignal.timeout(10000),
           });
           if (!res.ok) {
             const errBody = await res.json().catch(() => null);
@@ -366,7 +404,6 @@ export default function App() {
           if (transportMode === 'tcp-proxy') {
             throw tcpErr;
           }
-          // Auto mode falls back transparently to FDSNWS HTTPS direct
           await loadViaFdsnws();
           return;
         }
@@ -395,36 +432,108 @@ export default function App() {
     setSelectedStationId(stationId);
   };
 
-  const commitRingBufferToApp = useCallback(
-    (station: RealtimeStation, force = false) => {
-      if (!station.pair) return;
-      const now = performance.now();
-      if (!force && now - lastUiCommitRef.current < 450) return;
-      lastUiCommitRef.current = now;
+  /**
+   * FAST PATH: Feed newly arrived synchronized X/Y samples immediately into
+   * the causal per-sample DSP and adaptive jitter queue (zero 30s batch wait).
+   * SLOW PATH: Update 30s history Charts/FFT gently every ~1.5s.
+   */
+  const ingestRealtimeRecords = useCallback(
+    (station: RealtimeStation, recs: ReturnType<typeof decodeMiniSEEDRecordsWithTime>, statusOverride?: string) => {
+      if (!station.pair || recs.length === 0) return;
 
-      const buf = ringBufferRef.current;
       const { xChannel, yChannel } = station.pair;
-      const fillSec = getBufferFillSeconds(buf, xChannel);
-      const eq = buildEarthquakeDataFromBuffer(buf, station, xChannel, yChannel);
+      const nextBuf = appendRecordsToBuffer(ringBufferRef.current, recs);
+      ringBufferRef.current = nextBuf;
+
+      // Ensure causal DSP & playout queue are initialized
+      if (!causalStateRef.current) {
+        causalStateRef.current = createCausalSeismicState({
+          samplingRate: recs[0].samplingRate || station.pair.samplingRate || 20,
+          highPassCutoff: signalParams.highPassCutoff,
+          safeLimit,
+          maxFeedrate: mechParams.maxFeedrate,
+          unit: signalParams.unit,
+          manualScale: signalParams.manualScale,
+        });
+      }
+      if (!playoutQueueRef.current) {
+        playoutQueueRef.current = createPlayoutQueue(
+          activeLatencyProfile.targetDelaySec,
+          activeLatencyProfile.maxQueueSec,
+          station.pair.samplingRate || 20
+        );
+      }
+
+      // Extract newly arrived timestamped samples strictly newer than lastCausalTimeMsRef
+      const xList = nextBuf.channels[xChannel.toUpperCase()]?.samples || [];
+      const yList = nextBuf.channels[yChannel.toUpperCase()]?.samples || [];
+      const yMap = new Map<number, number>();
+      for (const pt of yList) yMap.set(pt.timeMs, pt.value);
+
+      const incomingMotion: MotionSample[] = [];
+      let newestProcessed = lastCausalTimeMsRef.current;
+      const causalState = causalStateRef.current;
+
+      for (const xPt of xList) {
+        if (xPt.timeMs <= lastCausalTimeMsRef.current) continue;
+        const yVal = yMap.get(xPt.timeMs) ?? 0;
+        const disp = stepCausalSeismicPair(causalState, xPt.value, yVal);
+        incomingMotion.push({
+          timeMs: xPt.timeMs,
+          xMm: disp.xMm,
+          yMm: disp.yMm,
+        });
+        if (xPt.timeMs > newestProcessed) newestProcessed = xPt.timeMs;
+      }
+
+      if (incomingMotion.length > 0) {
+        lastCausalTimeMsRef.current = newestProcessed;
+        playoutQueueRef.current = enqueueMotionSamples(playoutQueueRef.current, incomingMotion);
+      }
+
+      // Update lightweight packet/sparkline preview without triggering full FFT every packet
+      const now = performance.now();
+      const fillSec = getBufferFillSeconds(nextBuf, xChannel);
+      const q = playoutQueueRef.current;
 
       setTelemetry((prev) => ({
         ...prev,
         status: 'streaming',
-        packetCount: buf.packetCount,
+        packetCount: nextBuf.packetCount,
         bufferFillSec: fillSec,
-        lastSampleTimeMs: buf.lastSampleTimeMs,
-        sampleRate: eq?.samplingRate || station.pair?.samplingRate || 20,
+        lastSampleTimeMs: nextBuf.lastSampleTimeMs,
+        sampleRate: station.pair?.samplingRate || 20,
         errorMessage: null,
-        previewX: eq ? eq.x : [],
-        previewY: eq ? eq.y : [],
-        statusMessage: `Streaming aktif ${station.id} (${xChannel}/${yChannel}) — jendela ${fillSec.toFixed(1)}/30 dtk`,
+        playoutStatus: q?.status || 'filling',
+        playoutLatencySec: q?.latestLatencySec || 0,
+        queueFillSec: q?.fillSec || 0,
+        tcpSessionCount: tcpSessionCountRef.current,
+        previewX: xList.slice(-300).map((p) => p.value),
+        previewY: yList.slice(-300).map((p) => p.value),
+        statusMessage:
+          statusOverride ||
+          `Live ${station.id} (${xChannel}/${yChannel}) — antrean ${(q?.fillSec ?? 0).toFixed(1)} dtk · latensi ${(q?.latestLatencySec ?? 0).toFixed(1)} dtk`,
       }));
 
-      if (eq && eq.time.length >= 16) {
-        applyEarthquakeData(eq, `LIVE_${station.network}_${station.station}_${xChannel}_${yChannel}`);
+      // SLOW PATH: commit 30s history to Charts & FFT only every ~1.5s
+      if (now - lastSlowCommitRef.current >= 1500) {
+        lastSlowCommitRef.current = now;
+        const eq = buildEarthquakeDataFromBuffer(nextBuf, station, xChannel, yChannel);
+        if (eq && eq.time.length >= 16) {
+          applyEarthquakeData(eq, `LIVE_${station.network}_${station.station}_${xChannel}_${yChannel}`);
+        }
       }
     },
-    [applyEarthquakeData]
+    [
+      activeLatencyProfile.maxQueueSec,
+      activeLatencyProfile.targetDelaySec,
+      applyEarthquakeData,
+      mechParams.maxFeedrate,
+      safeLimit,
+      signalParams.highPassCutoff,
+      signalParams.manualScale,
+      signalParams.unit,
+    ]
   );
 
   const startFdsnwsPolling = useCallback(
@@ -434,8 +543,6 @@ export default function App() {
       const controller = new AbortController();
       abortControllerRef.current = controller;
 
-      // Progressive archive lag steps so FDSNWS works cleanly both for low-latency
-      // servers and archives with ~30m ingestion delay (e.g. GEOFON dataselect).
       const lagStepsSec = [15, 120, 600, 1800, 3600];
       let lagIdx = 0;
       let lockedLagSec: number | null = null;
@@ -458,7 +565,7 @@ export default function App() {
         if (controller.signal.aborted) return;
         const activeLag = lockedLagSec ?? lagStepsSec[lagIdx];
         const end = new Date(Date.now() - (activeLag - stepOffsetSec) * 1000);
-        const start = new Date(end.getTime() - 32 * 1000);
+        const start = new Date(end.getTime() - 24 * 1000);
         const url = buildFdsnwsDataselectUrl(
           activePreset.fdsnwsBaseUrl,
           station.network,
@@ -500,17 +607,15 @@ export default function App() {
             if (lockedLagSec === null) {
               lockedLagSec = activeLag;
             } else {
-              // Advance smoothly in continuous rolling window
               stepOffsetSec = Math.min(lockedLagSec - 15, stepOffsetSec + 4);
             }
-            ringBufferRef.current = appendRecordsToBuffer(ringBufferRef.current, recs);
-            commitRingBufferToApp(station, true);
-            if (lockedLagSec > 60) {
-              setTelemetry((prev) => ({
-                ...prev,
-                statusMessage: `Streaming FDSNWS ${station.id} (${xChannel}/${yChannel}) · jeda arsip ~${formatLag(lockedLagSec!)}`,
-              }));
-            }
+            ingestRealtimeRecords(
+              station,
+              recs,
+              lockedLagSec > 60
+                ? `Streaming FDSNWS ${station.id} (${xChannel}/${yChannel}) · jeda arsip ~${formatLag(lockedLagSec)}`
+                : undefined
+            );
           }
         } catch (err: any) {
           if (controller.signal.aborted) return;
@@ -527,7 +632,163 @@ export default function App() {
       fetchWindow();
       pollTimerRef.current = window.setInterval(fetchWindow, 4000);
     },
-    [activePreset.fdsnwsBaseUrl, commitRingBufferToApp]
+    [activePreset.fdsnwsBaseUrl, ingestRealtimeRecords]
+  );
+
+  const openTcpSseSession = useCallback(
+    (station: RealtimeStation, resumeUtc?: string) => {
+      if (!station.pair) return;
+      const { xChannel, yChannel, location } = station.pair;
+      tcpSessionCountRef.current += 1;
+      const sessionNum = tcpSessionCountRef.current;
+
+      const params = new URLSearchParams({
+        host: activePreset.seedlinkHost,
+        port: String(activePreset.seedlinkPort),
+        net: station.network,
+        sta: station.station,
+        loc: location,
+        cha: `${xChannel},${yChannel}`,
+        lookbackSec: String(activeLatencyProfile.seedlinkLookbackSec),
+      });
+      if (resumeUtc) {
+        params.set('since', resumeUtc);
+      }
+
+      if (!resumeUtc) {
+        setTelemetry((prev) => ({
+          ...INITIAL_TELEMETRY,
+          status: 'connecting',
+          activeTransport: 'tcp-proxy',
+          sampleRate: station.pair!.samplingRate,
+          tcpSessionCount: sessionNum,
+          grblRxBytes: prev.grblRxBytes,
+          statusMessage: `Menghubungkan SeedLink TCP #${sessionNum} ke ${activePreset.seedlinkHost}:${activePreset.seedlinkPort}...`,
+        }));
+      }
+
+      const es = new EventSource(`/api/seedlink/stream?${params.toString()}`);
+      eventSourceRef.current = es;
+      let receivedAnyPacket = sessionNum > 1;
+
+      es.addEventListener('status', (e) => {
+        try {
+          const data = JSON.parse((e as MessageEvent).data);
+          setTelemetry((prev) => ({
+            ...prev,
+            tcpSessionCount: sessionNum,
+            statusMessage: data.message || prev.statusMessage,
+          }));
+        } catch {
+          // ignore
+        }
+      });
+
+      es.addEventListener('ready', () => {
+        setTelemetry((prev) => ({
+          ...prev,
+          status: 'streaming',
+          activeTransport: 'tcp-proxy',
+          tcpSessionCount: sessionNum,
+          statusMessage: `SeedLink TCP #${sessionNum} aktif (${station.id} ${xChannel}/${yChannel})`,
+        }));
+      });
+
+      es.addEventListener('packet', (e) => {
+        try {
+          const data = JSON.parse((e as MessageEvent).data);
+          if (!data?.mseedBase64) return;
+          const bytes = decodeBase64ToUint8(data.mseedBase64);
+          const recs = decodeMiniSEEDRecordsWithTime(bytes);
+          if (recs.length > 0) {
+            receivedAnyPacket = true;
+            ingestRealtimeRecords(station, recs);
+          }
+        } catch {
+          // skip corrupted packet
+        }
+      });
+
+      // Planned Vercel maxDuration rotation — transparently reconnect with zero gap!
+      es.addEventListener('reconnect', (e) => {
+        let nextSince = new Date().toISOString();
+        try {
+          const data = JSON.parse((e as MessageEvent).data);
+          if (typeof data?.resumeUtc === 'string') nextSince = data.resumeUtc;
+        } catch {
+          // fallback now
+        }
+        es.close();
+        eventSourceRef.current = null;
+        if (isRealtimeActiveRef.current) {
+          reconnectTimerRef.current = window.setTimeout(() => {
+            openTcpSseSession(station, nextSince);
+          }, 150);
+        }
+      });
+
+      es.addEventListener('stream-error', (e) => {
+        let message = 'Koneksi SeedLink TCP terputus.';
+        try {
+          const data = JSON.parse((e as MessageEvent).data);
+          if (data?.message) message = data.message;
+        } catch {
+          // ignore
+        }
+        es.close();
+        eventSourceRef.current = null;
+        if (transportMode === 'auto' && !receivedAnyPacket) {
+          startFdsnwsPolling(
+            station,
+            'SeedLink TCP tidak dapat dijangkau, beralih ke FDSNWS HTTPS...'
+          );
+        } else {
+          setTelemetry((prev) => ({
+            ...prev,
+            status: 'error',
+            errorMessage: message,
+            statusMessage: 'Aliran SeedLink TCP berhenti.',
+          }));
+        }
+      });
+
+      es.addEventListener('stream-end', () => {
+        es.close();
+        eventSourceRef.current = null;
+        setTelemetry((prev) => ({
+          ...prev,
+          status: 'idle',
+          statusMessage: 'Koneksi SeedLink ditutup oleh server.',
+        }));
+      });
+
+      es.onerror = () => {
+        es.close();
+        eventSourceRef.current = null;
+        if (transportMode === 'auto' && !receivedAnyPacket) {
+          startFdsnwsPolling(
+            station,
+            'SeedLink TCP gagal, otomatis beralih ke FDSNWS HTTPS...'
+          );
+        } else if (isRealtimeActiveRef.current) {
+          // Brief reconnect attempt if TCP drops mid-session
+          const fallbackSince = ringBufferRef.current.lastSampleTimeMs
+            ? new Date(ringBufferRef.current.lastSampleTimeMs).toISOString()
+            : undefined;
+          reconnectTimerRef.current = window.setTimeout(() => {
+            openTcpSseSession(station, fallbackSince);
+          }, 1200);
+        }
+      };
+    },
+    [
+      activeLatencyProfile.seedlinkLookbackSec,
+      activePreset.seedlinkHost,
+      activePreset.seedlinkPort,
+      ingestRealtimeRecords,
+      startFdsnwsPolling,
+      transportMode,
+    ]
   );
 
   const handleStartStream = () => {
@@ -536,7 +797,22 @@ export default function App() {
 
     stopRealtimeStream(true);
     ringBufferRef.current = createSlidingBuffer(30);
-    lastUiCommitRef.current = 0;
+    causalStateRef.current = createCausalSeismicState({
+      samplingRate: station.pair.samplingRate || 20,
+      highPassCutoff: signalParams.highPassCutoff,
+      safeLimit,
+      maxFeedrate: mechParams.maxFeedrate,
+      unit: signalParams.unit,
+      manualScale: signalParams.manualScale,
+    });
+    playoutQueueRef.current = createPlayoutQueue(
+      activeLatencyProfile.targetDelaySec,
+      activeLatencyProfile.maxQueueSec,
+      station.pair.samplingRate || 20
+    );
+    lastCausalTimeMsRef.current = 0;
+    lastSlowCommitRef.current = 0;
+    tcpSessionCountRef.current = 0;
 
     const useTcpProxy =
       transportMode === 'tcp-proxy' ||
@@ -547,117 +823,7 @@ export default function App() {
       return;
     }
 
-    const { xChannel, yChannel, location } = station.pair;
-    const params = new URLSearchParams({
-      host: activePreset.seedlinkHost,
-      port: String(activePreset.seedlinkPort),
-      net: station.network,
-      sta: station.station,
-      loc: location,
-      cha: `${xChannel},${yChannel}`,
-    });
-
-    setTelemetry({
-      ...INITIAL_TELEMETRY,
-      status: 'connecting',
-      activeTransport: 'tcp-proxy',
-      sampleRate: station.pair.samplingRate,
-      statusMessage: `Menghubungkan SeedLink TCP ke ${activePreset.seedlinkHost}:${activePreset.seedlinkPort}...`,
-    });
-
-    const es = new EventSource(`/api/seedlink/stream?${params.toString()}`);
-    eventSourceRef.current = es;
-    let receivedAnyPacket = false;
-
-    es.addEventListener('status', (e) => {
-      try {
-        const data = JSON.parse((e as MessageEvent).data);
-        setTelemetry((prev) => ({
-          ...prev,
-          statusMessage: data.message || prev.statusMessage,
-        }));
-      } catch {
-        // ignore malformed status
-      }
-    });
-
-    es.addEventListener('ready', () => {
-      setTelemetry((prev) => ({
-        ...prev,
-        status: 'streaming',
-        activeTransport: 'tcp-proxy',
-        statusMessage: `Terhubung SeedLink TCP ${station.id} (${xChannel}/${yChannel}), menunggu paket...`,
-      }));
-    });
-
-    es.addEventListener('packet', (e) => {
-      try {
-        const data = JSON.parse((e as MessageEvent).data);
-        if (!data?.mseedBase64) return;
-        const bytes = decodeBase64ToUint8(data.mseedBase64);
-        const recs = decodeMiniSEEDRecordsWithTime(bytes);
-        if (recs.length > 0) {
-          receivedAnyPacket = true;
-          ringBufferRef.current = appendRecordsToBuffer(ringBufferRef.current, recs);
-          commitRingBufferToApp(station, false);
-        }
-      } catch {
-        // skip corrupted packet safely
-      }
-    });
-
-    es.addEventListener('stream-error', (e) => {
-      let message = 'Koneksi SeedLink TCP terputus.';
-      try {
-        const data = JSON.parse((e as MessageEvent).data);
-        if (data?.message) message = data.message;
-      } catch {
-        // ignore
-      }
-      es.close();
-      eventSourceRef.current = null;
-      if (transportMode === 'auto' && !receivedAnyPacket) {
-        startFdsnwsPolling(
-          station,
-          'SeedLink TCP tidak tersedia, otomatis beralih ke FDSNWS HTTPS...'
-        );
-      } else {
-        setTelemetry((prev) => ({
-          ...prev,
-          status: 'error',
-          errorMessage: message,
-          statusMessage: 'Aliran SeedLink TCP berhenti.',
-        }));
-      }
-    });
-
-    es.addEventListener('stream-end', () => {
-      es.close();
-      eventSourceRef.current = null;
-      setTelemetry((prev) => ({
-        ...prev,
-        status: 'idle',
-        statusMessage: 'Koneksi SeedLink ditutup oleh server.',
-      }));
-    });
-
-    es.onerror = () => {
-      es.close();
-      eventSourceRef.current = null;
-      if (transportMode === 'auto' && !receivedAnyPacket) {
-        startFdsnwsPolling(
-          station,
-          'Koneksi SeedLink TCP gagal, otomatis fallback ke FDSNWS HTTPS...'
-        );
-      } else {
-        setTelemetry((prev) => ({
-          ...prev,
-          status: 'error',
-          errorMessage: 'Koneksi ke proxy SeedLink TCP terputus. Coba mode FDSNWS HTTPS.',
-          statusMessage: 'Aliran terputus.',
-        }));
-      }
-    };
+    openTcpSseSession(station);
   };
 
   const handleJog = useCallback(
@@ -845,6 +1011,7 @@ export default function App() {
             manualPosition={manualPosition}
             isRealtimeStreaming={isRealtimeStreaming}
             realtimeLabel={selectedStationId}
+            realtimeQueueRef={playoutQueueRef}
             onJog={handleJog}
             onGoOrigin={handleGoOrigin}
           />
@@ -860,6 +1027,10 @@ export default function App() {
             onStreamLine={setExternalStreamLine}
             onLiveMachineStatus={setLiveMachineStatus}
             externalCommandTrigger={commandTrigger}
+            realtimeQueueRef={playoutQueueRef}
+            isRealtimeStreaming={isRealtimeStreaming}
+            sendRealtimeToGrbl={sendToGrbl}
+            onGrblRxBytesChange={setGrblRxBytes}
             onJog={handleJog}
             onGoOrigin={handleGoOrigin}
           />
@@ -869,7 +1040,7 @@ export default function App() {
           />
         </div>
 
-        {/* Tab 5: SeedLink Realtime (Dual Mode: FDSNWS HTTPS + TCP Proxy) */}
+        {/* Tab 5: SeedLink Realtime (Vercel Node.js TCP + Express + FDSNWS Fallback) */}
         <div className={activeTab === 'realtime' ? 'space-y-6' : 'hidden'}>
           <SeedlinkRealtimePanel
             selectedPresetId={selectedPresetId}
@@ -877,6 +1048,9 @@ export default function App() {
             transportMode={transportMode}
             onTransportModeChange={setTransportMode}
             tcpProxyAvailable={tcpProxyAvailable}
+            tcpProxyPlatform={tcpProxyPlatform}
+            latencyProfileId={latencyProfileId}
+            onLatencyProfileChange={setLatencyProfileId}
             networkFilter={networkFilter}
             onNetworkFilterChange={setNetworkFilter}
             catalog={catalog}

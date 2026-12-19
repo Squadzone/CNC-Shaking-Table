@@ -19,6 +19,7 @@ import {
   SimulationState,
 } from '../utils/cncSimulation';
 import { drawIsometricCncMachine } from '../utils/cncIsometricRenderer';
+import { PlayoutQueueState, samplePlayoutAtPerfTime } from '../utils/realtimeMotion';
 import { JogControlPad } from './JogControlPad';
 
 export interface ManualJogPosition {
@@ -39,6 +40,7 @@ interface CncSimulatorPanelProps {
   manualPosition?: ManualJogPosition | null;
   isRealtimeStreaming?: boolean;
   realtimeLabel?: string | null;
+  realtimeQueueRef?: React.MutableRefObject<PlayoutQueueState | null>;
   onJog: (dx: number, dy: number, feedrate: number) => void;
   onGoOrigin: () => void;
 }
@@ -55,6 +57,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
   manualPosition,
   isRealtimeStreaming = false,
   realtimeLabel = null,
+  realtimeQueueRef,
   onJog,
   onGoOrigin,
 }) => {
@@ -113,22 +116,9 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
   }, [visualZoom]);
 
   // Reset simulation when static MiniSEED data / G-code changes;
-  // during realtime streaming, follow the latest tail of the 30s buffer continuously.
+  // during realtime streaming, leave the 60 FPS playout loop running uninterrupted.
   useEffect(() => {
-    if (isRealtimeStreaming && totalDurationSec > 0) {
-      const targetTime = Math.max(0, totalDurationSec - 0.1);
-      elapsedRef.current = targetTime;
-      if (!isSerialConnected) {
-        setIsPlaying(true);
-        isPlayingRef.current = true;
-      }
-      const latest = sampleSimulationAtTime(segments, totalDurationSec, targetTime, safeLimit);
-      const trail = showTrailRef.current ? buildTrailPoints(segments, targetTime, 180) : [];
-      if (canvasRef.current) {
-        drawMachine(canvasRef.current, latest, trail);
-      }
-      setSimState(latest);
-      simStateRef.current = latest;
+    if (isRealtimeStreaming) {
       return;
     }
 
@@ -139,7 +129,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     const initial = sampleSimulationAtTime(segments, totalDurationSec, 0, safeLimit);
     setSimState(initial);
     simStateRef.current = initial;
-  }, [segments, totalDurationSec, safeLimit, isRealtimeStreaming, isSerialConnected]);
+  }, [segments, totalDurationSec, safeLimit, isRealtimeStreaming]);
 
   // Draw CNC Shaking Table onto canvas
   const drawMachine = (
@@ -531,11 +521,52 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     return currentState;
   };
 
-  // Virtual animation loop (active when not connected to live hardware)
+  // Virtual animation loop (60 FPS smooth playhead during realtime streaming,
+  // or timeline playback for static MiniSEED files when not connected to live hardware)
   useEffect(() => {
     if (isSerialConnected && liveMachineStatus) return;
 
     let rafId = 0;
+
+    if (isRealtimeStreaming && realtimeQueueRef) {
+      liveTrailRef.current = [];
+      const renderRealtimeFrame = (timestamp: number) => {
+        const queue = realtimeQueueRef.current;
+        if (queue) {
+          const frame = samplePlayoutAtPerfTime(queue, timestamp, mechParams.maxFeedrate);
+          const last = liveTrailRef.current[liveTrailRef.current.length - 1];
+          if (!last || Math.hypot(frame.x - last.x, frame.y - last.y) > 0.02) {
+            liveTrailRef.current = [...liveTrailRef.current.slice(-219), { x: frame.x, y: frame.y }];
+          }
+          const rtState: SimulationState = {
+            x: frame.x,
+            y: frame.y,
+            feedrate: Math.round(frame.feedrate),
+            lineIndex: 0,
+            rawLine: `LIVE G1 X${frame.x.toFixed(3)} Y${frame.y.toFixed(3)} F${Math.round(frame.feedrate)}`,
+            elapsedSec: frame.fillSec,
+            totalDurationSec: queue.maxQueueSec,
+            progress: Math.min(1, frame.fillSec / Math.max(1, queue.targetDelaySec)),
+            isSafe: Math.abs(frame.x) <= safeLimit + 0.05 && Math.abs(frame.y) <= safeLimit + 0.05,
+          };
+          simStateRef.current = rtState;
+          if (canvasRef.current) {
+            drawMachine(
+              canvasRef.current,
+              rtState,
+              showTrailRef.current ? liveTrailRef.current : []
+            );
+          }
+          if (timestamp - lastUiSyncRef.current > 70) {
+            lastUiSyncRef.current = timestamp;
+            setSimState(rtState);
+          }
+        }
+        rafId = requestAnimationFrame(renderRealtimeFrame);
+      };
+      rafId = requestAnimationFrame(renderRealtimeFrame);
+      return () => cancelAnimationFrame(rafId);
+    }
 
     const renderFrame = (timestamp: number) => {
       if (isPlayingRef.current && totalDurationSec > 0) {
@@ -569,7 +600,20 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     rafId = requestAnimationFrame(renderFrame);
 
     return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, segments, totalDurationSec, safeLimit, showTrail, viewMode, visualZoom, mechParams, isSerialConnected, liveMachineStatus]);
+  }, [
+    isPlaying,
+    isRealtimeStreaming,
+    realtimeQueueRef,
+    segments,
+    totalDurationSec,
+    safeLimit,
+    showTrail,
+    viewMode,
+    visualZoom,
+    mechParams,
+    isSerialConnected,
+    liveMachineStatus,
+  ]);
 
   // Re-render immediately when switching view mode or visual zoom while paused/connected
   useEffect(() => {

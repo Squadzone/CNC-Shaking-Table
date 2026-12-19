@@ -2,6 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Usb, Play, Square, RotateCcw, Terminal, Send } from 'lucide-react';
 import { ProcessingResult, MechanicalParams, LiveMachineStatus } from '../types';
 import { parseGrblStatusReport } from '../utils/cncSimulation';
+import {
+  canEnqueueGrblLine,
+  createGrblPlannerTracker,
+  GrblPlannerTracker,
+  markGrblLineSent,
+  markGrblOkReceived,
+  PlayoutQueueState,
+  pullNextRealtimeGCodeLine,
+} from '../utils/realtimeMotion';
 import { JogControlPad } from './JogControlPad';
 
 interface SerialControlPanelProps {
@@ -12,6 +21,10 @@ interface SerialControlPanelProps {
   onStreamLine?: (line: string) => void;
   onLiveMachineStatus?: (status: LiveMachineStatus | null) => void;
   externalCommandTrigger?: { seq: number; cmd: string } | null;
+  realtimeQueueRef?: React.MutableRefObject<PlayoutQueueState | null>;
+  isRealtimeStreaming?: boolean;
+  sendRealtimeToGrbl?: boolean;
+  onGrblRxBytesChange?: (bytesInFlight: number) => void;
   onJog?: (dx: number, dy: number, feedrate: number) => void;
   onGoOrigin?: () => void;
 }
@@ -24,6 +37,10 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
   onStreamLine,
   onLiveMachineStatus,
   externalCommandTrigger,
+  realtimeQueueRef,
+  isRealtimeStreaming = false,
+  sendRealtimeToGrbl = false,
+  onGrblRxBytesChange,
   onJog,
   onGoOrigin,
 }) => {
@@ -49,6 +66,8 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
     activeLine: 'G0 X0.000 Y0.000',
   });
   const logsEndRef = useRef<HTMLDivElement>(null);
+  const grblTrackerRef = useRef<GrblPlannerTracker>(createGrblPlannerTracker(128));
+  const safeLimit = Math.max(5, mechParams.tableSize / 2 - mechParams.safetyMargin);
 
   const setConnectedState = (connected: boolean) => {
     setIsConnected(connected);
@@ -196,8 +215,12 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
             }
 
             addLog(`GRBL << ${trimmed}`);
-            if (trimmed.includes('ok') && isStreamingRef.current) {
-              handleNextStreamLine();
+            if (trimmed.includes('ok')) {
+              grblTrackerRef.current = markGrblOkReceived(grblTrackerRef.current);
+              onGrblRxBytesChange?.(grblTrackerRef.current.bytesInFlight);
+              if (isStreamingRef.current) {
+                handleNextStreamLine();
+              }
             }
           }
         }
@@ -239,6 +262,54 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
     if (!externalCommandTrigger?.cmd) return;
     sendCommand(externalCommandTrigger.cmd);
   }, [externalCommandTrigger]);
+
+  // GRBL 1.1 character-counting 128-byte realtime look-ahead feeder (20-28 Hz)
+  useEffect(() => {
+    if (!isConnected || !port || !writerRef.current || !isRealtimeStreaming || !sendRealtimeToGrbl || !realtimeQueueRef) {
+      grblTrackerRef.current = createGrblPlannerTracker(128);
+      onGrblRxBytesChange?.(0);
+      return;
+    }
+
+    const feederId = window.setInterval(() => {
+      const queue = realtimeQueueRef.current;
+      if (!queue || !writerRef.current || isStreamingRef.current) return;
+
+      let sentAny = false;
+      for (let i = 0; i < 4; i++) {
+        // Peek using current tracker headroom before consuming next point
+        if (grblTrackerRef.current.bytesInFlight >= 100) break;
+        const next = pullNextRealtimeGCodeLine(queue, safeLimit, mechParams.maxFeedrate);
+        if (!next) break;
+        if (!canEnqueueGrblLine(grblTrackerRef.current, next.line)) break;
+
+        grblTrackerRef.current = markGrblLineSent(grblTrackerRef.current, next.line);
+        lastCoordsRef.current.activeLine = next.line;
+        onStreamLine?.(next.line);
+        writeRawSerial(next.line + '\n').catch(() => {});
+        sentAny = true;
+      }
+
+      if (sentAny) {
+        onGrblRxBytesChange?.(grblTrackerRef.current.bytesInFlight);
+      }
+    }, 35);
+
+    return () => {
+      window.clearInterval(feederId);
+      onGrblRxBytesChange?.(0);
+    };
+  }, [
+    isConnected,
+    port,
+    isRealtimeStreaming,
+    sendRealtimeToGrbl,
+    realtimeQueueRef,
+    safeLimit,
+    mechParams.maxFeedrate,
+    onGrblRxBytesChange,
+    onStreamLine,
+  ]);
 
   // GRBL Quick Actions
   const handleSetZero = () => {
