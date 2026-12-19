@@ -386,7 +386,7 @@ function drawNema23Motor(
   const dialY = axis === 'y' ? rearCenter.y + dialR * 0.2 : rearCenter.y - dialR * 2.1;
 
   ctx.save();
-  ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+  ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = accentColor;
   ctx.lineWidth = 1.8;
   ctx.beginPath();
@@ -396,7 +396,7 @@ function drawNema23Motor(
 
   ctx.translate(dialX, dialY);
   ctx.rotate(angleRad);
-  ctx.strokeStyle = '#f8fafc';
+  ctx.strokeStyle = '#1e2926';
   ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(0, 0);
@@ -431,10 +431,29 @@ export function drawIsometricCncMachine(
   visualZoom: number
 ) {
   const bg = ctx.createRadialGradient(w * 0.52, h * 0.44, 18, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-  bg.addColorStop(0, '#0f172a');
-  bg.addColorStop(1, '#020617');
+  bg.addColorStop(0, '#f8faf9');
+  bg.addColorStop(1, '#eaf0ed');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
+
+  // Subtle laboratory engineering grid
+  ctx.save();
+  ctx.strokeStyle = 'rgba(82, 96, 92, 0.08)';
+  ctx.lineWidth = 1;
+  const gridStep = 28;
+  for (let gx = 0; gx < w; gx += gridStep) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, h);
+    ctx.stroke();
+  }
+  for (let gy = 0; gy < h; gy += gridStep) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(w, gy);
+    ctx.stroke();
+  }
+  ctx.restore();
 
   // Generous framing so both NEMA 23 motors, rotor dials, and base corners fit cleanly on mobile & desktop
   const scale = Math.min(w / 565, h / 375);
@@ -451,12 +470,12 @@ export function drawIsometricCncMachine(
   const angleX = (state.x / pitch) * beltRatio * Math.PI * 2;
   const angleY = (state.y / pitch) * beltRatio * Math.PI * 2;
 
-  // Ground shadow
+  // Soft studio ground shadow
   const s00 = projectIso({ x: -162, y: -158, z: -12 }, cam);
   const s10 = projectIso({ x: 162, y: -158, z: -12 }, cam);
   const s11 = projectIso({ x: 162, y: 158, z: -12 }, cam);
   const s01 = projectIso({ x: -162, y: 158, z: -12 }, cam);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+  ctx.fillStyle = 'rgba(30, 41, 38, 0.14)';
   ctx.beginPath();
   ctx.moveTo(s00.x, s00.y + 8);
   ctx.lineTo(s10.x, s10.y + 10);
@@ -502,21 +521,21 @@ export function drawIsometricCncMachine(
   const axY = projectIso({ x: 88, y: -80, z: 12.6 }, cam);
   ctx.save();
   ctx.lineWidth = 2;
-  ctx.strokeStyle = '#059669';
+  ctx.strokeStyle = '#1f5e4b';
   ctx.beginPath();
   ctx.moveTo(axOrigin.x, axOrigin.y);
   ctx.lineTo(axX.x, axX.y);
   ctx.stroke();
-  ctx.fillStyle = '#065f46';
+  ctx.fillStyle = '#1f5e4b';
   ctx.font = 'bold 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillText('X+', axX.x + 2, axX.y + 8);
 
-  ctx.strokeStyle = '#2563eb';
+  ctx.strokeStyle = '#2e5b7a';
   ctx.beginPath();
   ctx.moveTo(axOrigin.x, axOrigin.y);
   ctx.lineTo(axY.x, axY.y);
   ctx.stroke();
-  ctx.fillStyle = '#1e40af';
+  ctx.fillStyle = '#2e5b7a';
   ctx.fillText('Y+', axY.x - 16, axY.y - 3);
   ctx.restore();
 
@@ -569,7 +588,7 @@ export function drawIsometricCncMachine(
 
   // 5. X-Axis Back-Left Assembly (Motor M-X, L-Bracket, Jaw Coupler, BK10) — BEHIND X rails!
   drawAluminumPlate(ctx, cam, -172, vy - 26, 46, 34, 52, 6, undefined, 'mid'); // horizontal flange
-  drawNema23Motor(ctx, cam, 'x', vy, 66, -170, angleX, 'M-X', '#10b981');
+  drawNema23Motor(ctx, cam, 'x', vy, 66, -170, angleX, 'M-X', '#1f5e4b');
   drawAluminumPlate(ctx, cam, -170, vy - 26, 46, 7, 52, 42, undefined, 'mid'); // vertical bracket wall
   drawJawCoupler(ctx, cam, 'x', vy, 66, -150, 22, angleX);
   drawIsoBox(ctx, cam, -136, vy - 21, 46, 18, 42, 34, {
@@ -624,12 +643,12 @@ export function drawIsometricCncMachine(
   drawJawCoupler(ctx, cam, 'y', 0, 28, -142, 22, angleY);
   drawAluminumPlate(ctx, cam, -26, -184, 12, 52, 32, 6, undefined, 'base'); // horizontal flange
   drawAluminumPlate(ctx, cam, -26, -159, 12, 52, 7, 42, undefined, 'mid'); // vertical wall
-  drawNema23Motor(ctx, cam, 'y', 0, 28, -159, angleY, 'M-Y', '#3b82f6');
+  drawNema23Motor(ctx, cam, 'y', 0, 28, -159, angleY, 'M-Y', '#2e5b7a');
 
   // 6. Top Working Table Platen (150 x 150 x 10 mm) — moves in X & Y!
   const platenZ = 69;
   const platenH = 10;
-  const edgeColor = state.isSafe ? 'rgba(16, 185, 129, 0.92)' : '#ef4444';
+  const edgeColor = state.isSafe ? 'rgba(31, 94, 75, 0.9)' : '#a63a3a';
   drawAluminumPlate(ctx, cam, vx - 75, vy - 75, platenZ, 150, 150, platenH, edgeColor, 'top');
 
   // 5x5 Tapped Mounting Hole Grid matching the reference aluminum photo
@@ -662,7 +681,7 @@ export function drawIsometricCncMachine(
   const sb11 = projectIso({ x: safeLimit, y: safeLimit, z: trailZ }, cam);
   const sb01 = projectIso({ x: -safeLimit, y: safeLimit, z: trailZ }, cam);
   ctx.save();
-  ctx.strokeStyle = state.isSafe ? 'rgba(245, 158, 11, 0.45)' : 'rgba(239, 68, 68, 0.85)';
+  ctx.strokeStyle = state.isSafe ? 'rgba(154, 99, 22, 0.65)' : 'rgba(166, 58, 58, 0.9)';
   ctx.lineWidth = 1.2;
   ctx.setLineDash([5, 4]);
   ctx.beginPath();
@@ -697,7 +716,7 @@ export function drawIsometricCncMachine(
       const pa = projectIso({ x: a.vx, y: a.vy, z: trailZ }, cam);
       const pb = projectIso({ x: b.vx, y: b.vy, z: trailZ }, cam);
       const alpha = (i / trail.length) * 0.9;
-      ctx.strokeStyle = `rgba(16, 185, 129, ${alpha.toFixed(2)})`;
+      ctx.strokeStyle = `rgba(31, 94, 75, ${alpha.toFixed(2)})`;
       ctx.beginPath();
       ctx.moveTo(pa.x, pa.y);
       ctx.lineTo(pb.x, pb.y);
@@ -709,7 +728,7 @@ export function drawIsometricCncMachine(
   const curP = projectIso({ x: vx, y: vy, z: trailZ }, cam);
   if (Math.hypot(curP.x - origP.x, curP.y - origP.y) > 2) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(37, 99, 235, 0.85)';
+    ctx.strokeStyle = 'rgba(46, 91, 122, 0.85)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(origP.x, origP.y);
@@ -719,25 +738,25 @@ export function drawIsometricCncMachine(
   }
 
   ctx.save();
-  ctx.fillStyle = state.isSafe ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.35)';
+  ctx.fillStyle = state.isSafe ? 'rgba(31, 94, 75, 0.25)' : 'rgba(166, 58, 58, 0.3)';
   ctx.beginPath();
   ctx.arc(curP.x, curP.y, 9, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = state.isSafe ? '#10b981' : '#ef4444';
+  ctx.fillStyle = state.isSafe ? '#1f5e4b' : '#a63a3a';
   ctx.beginPath();
   ctx.arc(curP.x, curP.y, 4, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.2;
   ctx.stroke();
   ctx.restore();
 
   // Corner labels
   ctx.save();
   ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+  ctx.fillStyle = '#52605c';
   ctx.fillText('SFU1205 / MGN15H · Direct Drive', 10, 16);
-  ctx.fillStyle = visualZoom > 1 ? '#fbbf24' : 'rgba(148, 163, 184, 0.72)';
+  ctx.fillStyle = visualZoom > 1 ? '#9a6316' : '#6c7a75';
   ctx.fillText(
     visualZoom > 1
       ? `Skala Gerak Visual: ${visualZoom}× (DRO tetap mm asli)`

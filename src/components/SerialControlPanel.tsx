@@ -106,7 +106,6 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
     await writerRef.current.write(encoded);
   };
 
-  // Connect Web Serial
   const connectSerial = async () => {
     if (!('serial' in navigator)) {
       addLog('Web Serial API tidak didukung di browser ini. Gunakan Google Chrome (Desktop atau Android Chrome + USB OTG), atau gunakan Mode Simulasi Virtual.');
@@ -126,7 +125,6 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
       keepReadingRef.current = true;
       readLoop(selectedPort);
 
-      // Poll real-time GRBL status (?) every 120ms so CNC simulator follows real machine position
       if (statusTimerRef.current !== null) {
         window.clearInterval(statusTimerRef.current);
       }
@@ -237,7 +235,6 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
     onStreamLine?.(cmd);
 
     if (!port || !writerRef.current) {
-      // Simulate if not connected in browser for demo/testing
       addLog(`[SIMULASI] MENGIRIM: ${cmd}`);
       if (isStreamingRef.current) {
         setTimeout(() => {
@@ -257,7 +254,6 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
     }
   };
 
-  // Execute external jog/command requests from Simulator tab
   useEffect(() => {
     if (!externalCommandTrigger?.cmd) return;
     sendCommand(externalCommandTrigger.cmd);
@@ -277,7 +273,6 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
 
       let sentAny = false;
       for (let i = 0; i < 4; i++) {
-        // Peek using current tracker headroom before consuming next point
         if (grblTrackerRef.current.bytesInFlight >= 100) break;
         const next = pullNextRealtimeGCodeLine(queue, safeLimit, mechParams.maxFeedrate);
         if (!next) break;
@@ -311,7 +306,6 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
     onStreamLine,
   ]);
 
-  // GRBL Quick Actions
   const handleSetZero = () => {
     sendCommand('G92 X0 Y0');
     addLog('Mengatur titik nol tengah: G92 X0 Y0');
@@ -325,16 +319,16 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
     const accel = mechParams.acceleration ?? 250;
     const jd = (mechParams.junctionDeviation ?? 0.03).toFixed(3);
 
-    sendCommand(`$100=${stepsPerMm.toFixed(1)}`); // X steps/mm
-    sendCommand(`$101=${stepsPerMm.toFixed(1)}`); // Y steps/mm
-    sendCommand(`$110=${maxRate}`); // X max rate
-    sendCommand(`$111=${maxRate}`); // Y max rate
-    sendCommand(`$120=${accel}`); // X acceleration (mm/s^2)
-    sendCommand(`$121=${accel}`); // Y acceleration (mm/s^2)
-    sendCommand(`$130=${maxTravel}`); // X max travel
-    sendCommand(`$131=${maxTravel}`); // Y max travel
-    sendCommand(`$11=${jd}`); // Junction deviation (mm)
-    sendCommand('$1=255'); // Lock stepper holding torque between reversals
+    sendCommand(`$100=${stepsPerMm.toFixed(1)}`);
+    sendCommand(`$101=${stepsPerMm.toFixed(1)}`);
+    sendCommand(`$110=${maxRate}`);
+    sendCommand(`$111=${maxRate}`);
+    sendCommand(`$120=${accel}`);
+    sendCommand(`$121=${accel}`);
+    sendCommand(`$130=${maxTravel}`);
+    sendCommand(`$131=${maxTravel}`);
+    sendCommand(`$11=${jd}`);
+    sendCommand('$1=255');
     addLog(
       `Mengirim parameter anti-stall GRBL: Steps/mm=${stepsPerMm.toFixed(1)}, MaxFeed=${maxRate}, Accel=${accel}, JD=${jd}, $1=255`
     );
@@ -342,11 +336,10 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
 
   const handleSoftReset = () => {
     setStreamingState(false);
-    sendCommand('\x18'); // Ctrl+X soft reset
+    sendCommand('\x18');
     addLog('Mengirim Soft Reset (Ctrl+X)');
   };
 
-  // Streaming logic
   const streamQueueRef = useRef<string[]>([]);
   const streamIndexRef = useRef<number>(0);
 
@@ -356,7 +349,6 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
       return;
     }
 
-    // Filter out comment lines and empty lines for streaming
     const cleanLines = result.gcodeLines.filter(l => l.trim() && !l.trim().startsWith(';'));
     streamQueueRef.current = cleanLines;
     streamIndexRef.current = 0;
@@ -365,7 +357,6 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
     setStreamProgress(0);
     addLog(`Memulai streaming ${cleanLines.length} baris G-Code ke GRBL...`);
 
-    // Send first line (or batch if connected to real hardware)
     if (port && port.writable) {
       sendNextBatch();
     } else {
@@ -374,7 +365,6 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
   };
 
   const sendNextBatch = () => {
-    // Send first 3 lines to fill buffer, then wait for 'ok'
     for (let i = 0; i < 3 && streamIndexRef.current < streamQueueRef.current.length; i++) {
       const line = streamQueueRef.current[streamIndexRef.current];
       streamIndexRef.current++;
@@ -412,38 +402,43 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
   };
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-md">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5">
+    <div className="bg-white border border-[#dce2e0] rounded-xl p-5 sm:p-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 pb-3 border-b border-[#eef2f0]">
         <div>
-          <h2 className="text-base sm:text-lg font-semibold text-slate-100 flex items-center gap-2">
-            <Usb className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-base sm:text-lg font-semibold text-[#1e2926] flex items-center gap-2">
+            <Usb className="w-5 h-5 text-[#1f5e4b]" />
             Kontrol Serial GRBL 1.1 (Web Serial)
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#52605c] mt-0.5">
             Hubungkan mikrokontroler CNC (Arduino/ESP32) via USB / OTG untuk menggerakkan meja getar.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className={`text-xs px-2.5 py-1 rounded-full flex items-center gap-1.5 border ${
-            isConnected ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'
-          }`}>
-            <span className={`w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
-            {isConnected ? 'Terhubung (115200)' : 'Terputus'}
+          <span
+            className={`text-xs px-2.5 py-1 rounded-lg border font-medium ${
+              isConnected
+                ? 'bg-[#ebf3f0] text-[#1f5e4b] border-[#b8d0c7]'
+                : 'bg-[#f6f8f7] text-[#52605c] border-[#dce2e0]'
+            }`}
+          >
+            {isConnected ? '● Terhubung (115200)' : '○ Terputus'}
           </span>
 
           {!isConnected ? (
             <button
+              type="button"
               onClick={connectSerial}
-              className="py-2 px-4 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium rounded-xl text-xs transition-colors shadow-lg shadow-emerald-900/30 flex items-center gap-2"
+              className="py-2 px-4 bg-[#1f5e4b] hover:bg-[#174839] text-white font-medium rounded-lg text-xs transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
             >
               <Usb className="w-4 h-4" />
               Connect GRBL
             </button>
           ) : (
             <button
+              type="button"
               onClick={disconnectSerial}
-              className="py-2 px-4 bg-rose-600/80 hover:bg-rose-600 text-white font-medium rounded-xl text-xs transition-colors"
+              className="py-2 px-4 bg-[#a63a3a] hover:bg-[#8a2f2f] text-white font-medium rounded-lg text-xs transition-colors cursor-pointer whitespace-nowrap"
             >
               Disconnect
             </button>
@@ -452,36 +447,42 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
       </div>
 
       {/* Quick Action Buttons */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-5">
         <button
+          type="button"
           onClick={handleSetZero}
-          className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium text-slate-200 transition-colors flex items-center justify-center gap-1.5"
+          className="py-2.5 px-3 bg-[#f6f8f7] hover:bg-[#eef2f0] border border-[#c2cdc9] rounded-lg text-xs font-medium text-[#1e2926] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <span>Set Zero (G92)</span>
         </button>
 
         <button
+          type="button"
           onClick={handleSendSettings}
-          className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium text-slate-200 transition-colors flex items-center justify-center gap-1.5"
+          className="py-2.5 px-3 bg-[#f6f8f7] hover:bg-[#eef2f0] border border-[#c2cdc9] rounded-lg text-xs font-medium text-[#1e2926] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <span>Kirim Setting $</span>
         </button>
 
         {!isStreaming ? (
           <button
+            type="button"
             onClick={startStreaming}
             disabled={!result}
-            className={`py-2.5 px-3 rounded-xl text-xs font-medium text-white transition-colors flex items-center justify-center gap-1.5 shadow-lg ${
-              result ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-900/30' : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+            className={`py-2.5 px-3 rounded-lg text-xs font-medium text-white transition-colors flex items-center justify-center gap-1.5 ${
+              result
+                ? 'bg-[#1f5e4b] hover:bg-[#174839] cursor-pointer'
+                : 'bg-[#eef2f0] text-[#6c7a75] cursor-not-allowed border border-[#dce2e0]'
             }`}
           >
-            <Play className="w-3.5 h-3.5 fill-white" />
+            <Play className="w-3.5 h-3.5 fill-current" />
             Start Stream
           </button>
         ) : (
           <button
+            type="button"
             onClick={stopStreaming}
-            className="py-2.5 px-3 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-medium transition-colors flex items-center justify-center gap-1.5 shadow-lg shadow-amber-900/30"
+            className="py-2.5 px-3 bg-[#9a6316] hover:bg-[#7a4e10] text-white rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Square className="w-3.5 h-3.5 fill-white" />
             Stop Stream
@@ -489,16 +490,18 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
         )}
 
         <button
+          type="button"
           onClick={handleSoftReset}
-          className="py-2.5 px-3 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 rounded-xl text-xs font-medium text-rose-300 transition-colors flex items-center justify-center gap-1.5"
+          className="py-2.5 px-3 bg-[#fbecec] hover:bg-[#f4d8d8] border border-[#e5baba] rounded-lg text-xs font-medium text-[#a63a3a] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Soft Reset (^X)
         </button>
 
         <button
+          type="button"
           onClick={() => setTerminalLogs([])}
-          className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium text-slate-400 transition-colors"
+          className="py-2.5 px-3 bg-white hover:bg-[#eef2f0] border border-[#c2cdc9] rounded-lg text-xs font-medium text-[#52605c] transition-colors cursor-pointer"
         >
           Clear Log
         </button>
@@ -506,16 +509,15 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
 
       {/* Progress Bar when streaming */}
       {isStreaming && (
-        <div className="mb-4 bg-slate-800/80 border border-slate-700 rounded-xl p-3">
-          <div className="flex justify-between text-xs text-slate-300 mb-1.5">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              Streaming G-Code (Baris {currentIndex} / {result?.gcodeLines.length})
+        <div className="mb-4 bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3">
+          <div className="flex justify-between text-xs text-[#1e2926] mb-1.5 font-mono tabular-nums">
+            <span>
+              ● Streaming G-Code (Baris {currentIndex} / {result?.gcodeLines.length})
             </span>
-            <span className="font-bold text-emerald-400">{streamProgress}%</span>
+            <span className="font-semibold text-[#1f5e4b]">{streamProgress}%</span>
           </div>
-          <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-700">
-            <div className="bg-emerald-500 h-full transition-all duration-200" style={{ width: `${streamProgress}%` }} />
+          <div className="w-full bg-[#e4eae7] rounded-full h-2 overflow-hidden">
+            <div className="bg-[#1f5e4b] h-full transition-all duration-200" style={{ width: `${streamProgress}%` }} />
           </div>
         </div>
       )}
@@ -528,6 +530,8 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
               onJog={onJog}
               onGoOrigin={onGoOrigin}
               isConnected={isConnected}
+              disabled={isRealtimeStreaming && sendRealtimeToGrbl}
+              disabledNote={isRealtimeStreaming && sendRealtimeToGrbl ? 'Terkunci (Live)' : undefined}
               maxFeedrate={mechParams.maxFeedrate}
             />
           </div>
@@ -537,12 +541,12 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
         <div
           className={`${
             onJog ? 'lg:col-span-5' : 'lg:col-span-8'
-          } bg-slate-950 border border-slate-800 rounded-xl p-3 h-56 overflow-y-auto font-mono text-xs text-slate-300 space-y-1`}
+          } bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 h-56 overflow-y-auto font-mono tabular-nums text-xs text-[#1e2926] space-y-1`}
         >
-          <div className="text-slate-500 italic mb-1">// Terminal Serial GRBL 1.1 Log:</div>
-          {terminalLogs.length === 0 && <div className="text-slate-600">Belum ada aktivitas log...</div>}
+          <div className="text-[#6c7a75] text-[11px] font-medium mb-1">Log Serial GRBL 1.1</div>
+          {terminalLogs.length === 0 && <div className="text-[#6c7a75]">Belum ada aktivitas log...</div>}
           {terminalLogs.map((log, i) => (
-            <div key={i} className={log.includes('<< ok') ? 'text-emerald-400' : log.includes('KIRIM') ? 'text-blue-400' : 'text-slate-300'}>
+            <div key={i} className={log.includes('<< ok') ? 'text-[#1f5e4b]' : log.includes('KIRIM') ? 'text-[#2e5b7a]' : 'text-[#52605c]'}>
               {log}
             </div>
           ))}
@@ -553,14 +557,14 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
         <div
           className={`${
             onJog ? 'lg:col-span-3' : 'lg:col-span-4'
-          } bg-slate-800/50 border border-slate-700/60 rounded-xl p-4 flex flex-col justify-between`}
+          } bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-4 flex flex-col justify-between`}
         >
           <div>
-            <h3 className="text-xs font-semibold text-slate-300 mb-2 flex items-center gap-1.5">
-              <Terminal className="w-4 h-4 text-emerald-400" />
+            <h3 className="text-xs font-semibold text-[#1e2926] mb-2 flex items-center gap-1.5">
+              <Terminal className="w-4 h-4 text-[#1f5e4b]" />
               Kirim Perintah Manual
             </h3>
-            <p className="text-[11px] text-slate-400 mb-3">
+            <p className="text-[11px] text-[#52605c] mb-3 leading-relaxed">
               Kirim perintah G/M-Code atau perintah real-time GRBL ($$, $H, ?, ~) secara langsung.
             </p>
           </div>
@@ -570,12 +574,12 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
               value={manualCommand}
               onChange={(e) => setManualCommand(e.target.value)}
               placeholder="Contoh: $X, G0 X0 Y0, ?"
-              className="flex-1 min-w-0 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+              className="flex-1 min-w-0 bg-white border border-[#c2cdc9] rounded-lg px-3 py-2 text-xs font-mono text-[#1e2926] focus:outline-none focus:border-[#1f5e4b]"
             />
             <button
               type="submit"
               aria-label="Kirim perintah manual"
-              className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-medium transition-colors flex items-center justify-center shadow shrink-0"
+              className="px-3.5 py-2 bg-[#1f5e4b] hover:bg-[#174839] text-white rounded-lg text-xs font-medium transition-colors flex items-center justify-center shrink-0 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
             </button>

@@ -55,65 +55,65 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
   const isRpmHigh = (result?.peakMotorRpm ?? 0) > (mechParams.maxSafeRpm ?? 850) + 10;
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl backdrop-blur-md">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+    <div className="bg-white border border-[#dce2e0] rounded-xl p-5 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-[#eef2f0]">
         <div>
-          <h2 className="text-base sm:text-lg font-semibold text-slate-100 flex items-center gap-2">
-            <Settings className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-base sm:text-lg font-semibold text-[#1e2926] flex items-center gap-2">
+            <Settings className="w-5 h-5 text-[#1f5e4b]" />
             Parameter Mekanik, Anti-Stall & Batas Aman CNC
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#52605c] mt-0.5">
             Atur transmisi SFU1204, proteksi RPM motor NEMA 23, dan tuning akselerasi GRBL 1.1.
           </p>
         </div>
         <button
           type="button"
           onClick={applyOptimalAntiStallPreset}
-          className="py-2 px-3.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 self-start sm:self-auto"
+          className="py-2 px-3.5 bg-[#ebf3f0] hover:bg-[#dcebe5] border border-[#b8d0c7] text-[#1f5e4b] rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 self-start sm:self-auto cursor-pointer whitespace-nowrap shrink-0"
         >
-          <Zap className="w-3.5 h-3.5 text-emerald-400" />
+          <Zap className="w-3.5 h-3.5 text-[#1f5e4b]" />
           Preset Anti-Stall Optimal (1/4 Microstep)
         </button>
       </div>
 
       {/* Live Kinematics & Stall Safety Strip */}
-      <div className="mb-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-          <div className="text-[11px] text-slate-400">Resolusi Transmisi</div>
-          <div className="text-xs sm:text-sm font-mono font-semibold text-slate-100 mt-0.5">
+      <div className="mb-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3">
+          <div className="text-[11px] text-[#52605c]">Resolusi Transmisi</div>
+          <div className="text-sm font-mono tabular-nums font-semibold text-[#1e2926] mt-0.5">
             {kinematics.stepsPerMm.toFixed(0)} steps/mm
           </div>
-          <div className="text-[10px] text-slate-500">
+          <div className="text-[10px] font-mono tabular-nums text-[#6c7a75] mt-0.5">
             {kinematics.mmPerMotorRev.toFixed(2)} mm/putaran motor
           </div>
         </div>
 
-        <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-          <div className="text-[11px] text-slate-400">Batas Feedrate Efektif</div>
-          <div className="text-xs sm:text-sm font-mono font-semibold text-emerald-400 mt-0.5">
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3">
+          <div className="text-[11px] text-[#52605c]">Batas Feedrate Efektif</div>
+          <div className="text-sm font-mono tabular-nums font-semibold text-[#1f5e4b] mt-0.5">
             {Math.round(kinematics.effectiveMaxFeedrate)} mm/min
           </div>
-          <div className="text-[10px] text-slate-500">
+          <div className="text-[10px] font-mono tabular-nums text-[#6c7a75] mt-0.5">
             Maks {mechParams.maxSafeRpm ?? 850} RPM aman motor
           </div>
         </div>
 
-        <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-          <div className="text-[11px] text-slate-400">Puncak Putaran Gempa</div>
-          <div className={`text-xs sm:text-sm font-mono font-semibold mt-0.5 ${isRpmHigh ? 'text-amber-400' : 'text-blue-400'}`}>
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3">
+          <div className="text-[11px] text-[#52605c]">Puncak Putaran Gempa</div>
+          <div className={`text-sm font-mono tabular-nums font-semibold mt-0.5 ${isRpmHigh ? 'text-[#9a6316]' : 'text-[#2e5b7a]'}`}>
             {result ? `${result.peakMotorRpm} RPM` : '—'}
           </div>
-          <div className="text-[10px] text-slate-500">
+          <div className="text-[10px] font-mono tabular-nums text-[#6c7a75] mt-0.5">
             {result ? `${result.peakRequiredFeedrate} mm/min puncak` : 'Menunggu data'}
           </div>
         </div>
 
-        <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-          <div className="text-[11px] text-slate-400">Beban Pulsa 2-Sumbu</div>
-          <div className={`text-xs sm:text-sm font-mono font-semibold mt-0.5 ${isStepRateHigh ? 'text-amber-400' : 'text-emerald-400'}`}>
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3">
+          <div className="text-[11px] text-[#52605c]">Beban Pulsa 2-Sumbu</div>
+          <div className={`text-sm font-mono tabular-nums font-semibold mt-0.5 ${isStepRateHigh ? 'text-[#9a6316]' : 'text-[#1f5e4b]'}`}>
             {result ? `${result.peakStepRateKhz} kHz` : '—'}
           </div>
-          <div className="text-[10px] text-slate-500">
+          <div className="text-[10px] text-[#6c7a75] mt-0.5">
             {isStepRateHigh ? 'Mendekati batas 30 kHz Uno' : 'Aman (batas Uno ~30 kHz)'}
           </div>
         </div>
@@ -121,38 +121,38 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
 
       {/* Anti-Stall Mode Switches */}
       <div className="mb-5 grid grid-cols-1 md:grid-cols-2 gap-3">
-        <label className="flex items-start gap-3 bg-slate-800/40 border border-slate-700/60 rounded-xl p-3 cursor-pointer hover:border-emerald-500/40 transition-colors">
+        <label className="flex items-start gap-3 bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3.5 cursor-pointer hover:border-[#b8d0c7] transition-colors">
           <input
             type="checkbox"
             checked={mechParams.antiStallScale ?? true}
             onChange={(e) => setMechParams(prev => ({ ...prev, antiStallScale: e.target.checked }))}
-            className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
+            className="mt-0.5 h-4 w-4 accent-[#1f5e4b]"
           />
           <div className="text-xs">
-            <div className="font-semibold text-slate-200 flex items-center gap-1.5">
+            <div className="font-semibold text-[#1e2926] flex items-center gap-2">
               Auto-Scale Anti-Stall (Jaga Gelombang Asli)
               {result && result.velocityScaleApplied < 1 && (
-                <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[10px]">
-                  ×{result.velocityScaleApplied}
+                <span className="text-[#1f5e4b] font-mono text-[11px]">
+                  · ×{result.velocityScaleApplied}
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-[#52605c] mt-0.5 leading-relaxed">
               Menyesuaikan amplitudo X-Y secara seragam agar kecepatan puncak tidak melebihi batas RPM aman motor, tanpa mengubah bentuk gelombang dan frekuensi gempa.
             </p>
           </div>
         </label>
 
-        <label className="flex items-start gap-3 bg-slate-800/40 border border-slate-700/60 rounded-xl p-3 cursor-pointer hover:border-emerald-500/40 transition-colors">
+        <label className="flex items-start gap-3 bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3.5 cursor-pointer hover:border-[#b8d0c7] transition-colors">
           <input
             type="checkbox"
             checked={mechParams.optimizeBufferSegments ?? true}
             onChange={(e) => setMechParams(prev => ({ ...prev, optimizeBufferSegments: e.target.checked }))}
-            className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
+            className="mt-0.5 h-4 w-4 accent-[#1f5e4b]"
           />
           <div className="text-xs">
-            <div className="font-semibold text-slate-200">Optimasi Buffer Planner GRBL</div>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <div className="font-semibold text-[#1e2926]">Optimasi Buffer Planner GRBL</div>
+            <p className="text-[11px] text-[#52605c] mt-0.5 leading-relaxed">
               Menggabungkan segmen mikro &lt; 0.015 mm dengan durasi waktu akurat agar planner GRBL tidak tersendat saat gerak bolak-balik cepat.
             </p>
           </div>
@@ -161,43 +161,43 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Table & Safety Limits */}
-        <div className="bg-slate-800/50 border border-slate-700/60 rounded-xl p-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-            <Shield className="w-4 h-4 text-amber-400" />
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-4">
+          <h3 className="text-xs font-semibold text-[#1e2926] mb-3 flex items-center gap-1.5">
+            <Shield className="w-4 h-4 text-[#9a6316]" />
             Dimensi & Batas Aman
           </h3>
           <div className="space-y-3">
             <div>
-              <label htmlFor="table-size-input" className="block text-xs text-slate-400 mb-1">Dimensi Meja Kerja (mm)</label>
+              <label htmlFor="table-size-input" className="block text-xs text-[#52605c] mb-1">Dimensi Meja Kerja (mm)</label>
               <input
                 id="table-size-input"
                 type="number"
                 value={mechParams.tableSize}
                 onChange={(e) => setMechParams(prev => ({ ...prev, tableSize: Number(e.target.value) || 150 }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-1.5 text-sm font-mono tabular-nums text-[#1e2926]"
               />
             </div>
             <div>
-              <label htmlFor="safety-margin-input" className="block text-xs text-slate-400 mb-1">Margin Keamanan (mm)</label>
+              <label htmlFor="safety-margin-input" className="block text-xs text-[#52605c] mb-1">Margin Keamanan (mm)</label>
               <input
                 id="safety-margin-input"
                 type="number"
                 value={mechParams.safetyMargin}
                 onChange={(e) => setMechParams(prev => ({ ...prev, safetyMargin: Number(e.target.value) || 15 }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-1.5 text-sm font-mono tabular-nums text-[#1e2926]"
               />
-              <p className="text-[11px] text-emerald-400 mt-1">
+              <p className="text-[11px] font-mono tabular-nums text-[#1f5e4b] mt-1">
                 Batas Gerak Efektif: ±{mechParams.tableSize / 2 - mechParams.safetyMargin} mm dari pusat (0,0)
               </p>
             </div>
             <div>
-              <label htmlFor="hp-cutoff-input" className="block text-xs text-slate-400 mb-1">High-Pass Cutoff (Hz)</label>
+              <label htmlFor="hp-cutoff-input" className="block text-xs text-[#52605c] mb-1">High-Pass Cutoff (Hz)</label>
               <input
                 id="hp-cutoff-input"
                 type="number"
                 value={signalParams.highPassCutoff}
                 onChange={(e) => setSignalParams(prev => ({ ...prev, highPassCutoff: Number(e.target.value) || 0.3 }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-1.5 text-sm font-mono tabular-nums text-[#1e2926]"
                 step={0.05}
                 min={0.05}
                 max={2.0}
@@ -207,41 +207,41 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
         </div>
 
         {/* Mechanical Specs */}
-        <div className="bg-slate-800/50 border border-slate-700/60 rounded-xl p-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-            <Sliders className="w-4 h-4 text-blue-400" />
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-4">
+          <h3 className="text-xs font-semibold text-[#1e2926] mb-3 flex items-center gap-1.5">
+            <Sliders className="w-4 h-4 text-[#2e5b7a]" />
             Transmisi & Driver
           </h3>
           <div className="space-y-3">
             <div>
-              <label htmlFor="ballscrew-pitch-input" className="block text-xs text-slate-400 mb-1">Ballscrew Pitch (mm/putaran)</label>
+              <label htmlFor="ballscrew-pitch-input" className="block text-xs text-[#52605c] mb-1">Ballscrew Pitch (mm/putaran)</label>
               <input
                 id="ballscrew-pitch-input"
                 type="number"
                 value={mechParams.ballscrewPitch}
                 onChange={(e) => setMechParams(prev => ({ ...prev, ballscrewPitch: Number(e.target.value) || 4 }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-1.5 text-sm font-mono tabular-nums text-[#1e2926]"
               />
             </div>
             <div>
-              <label htmlFor="belt-ratio-select" className="block text-xs text-slate-400 mb-1">Rasio Puli Belt (Motor : Ballscrew)</label>
+              <label htmlFor="belt-ratio-select" className="block text-xs text-[#52605c] mb-1">Rasio Puli Belt (Motor : Ballscrew)</label>
               <select
                 id="belt-ratio-select"
                 value={beltKey}
                 onChange={(e) => handleBeltPresetChange(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-1.5 text-sm text-[#1e2926]"
               >
                 <option value="2.5:1">16T : 40T (Rasio 2.5:1, Standar)</option>
                 <option value="1:1">20T : 20T (Rasio 1:1, Torsi Cepat)</option>
               </select>
             </div>
             <div>
-              <label htmlFor="microstep-select" className="block text-xs text-slate-400 mb-1">Driver Microstep</label>
+              <label htmlFor="microstep-select" className="block text-xs text-[#52605c] mb-1">Driver Microstep</label>
               <select
                 id="microstep-select"
                 value={mechParams.microstep}
                 onChange={(e) => handleMicrostepChange(Number(e.target.value))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-1.5 text-sm text-[#1e2926]"
               >
                 <option value={8}>1/8 Microstep ({Math.round((200 * 8 * kinematics.beltRatio) / mechParams.ballscrewPitch)} steps/mm)</option>
                 <option value={4}>1/4 Microstep ({Math.round((200 * 4 * kinematics.beltRatio) / mechParams.ballscrewPitch)} steps/mm — Disarankan)</option>
@@ -251,72 +251,72 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
         </div>
 
         {/* Feedrate, RPM Guard & GRBL Tuning */}
-        <div className="bg-slate-800/50 border border-slate-700/60 rounded-xl p-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-            <Gauge className="w-4 h-4 text-emerald-400" />
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-4">
+          <h3 className="text-xs font-semibold text-[#1e2926] mb-3 flex items-center gap-1.5">
+            <Gauge className="w-4 h-4 text-[#1f5e4b]" />
             Proteksi Stall & GRBL ($)
           </h3>
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label htmlFor="max-feedrate-input" className="block text-[11px] text-slate-400 mb-1">Max Feed ($110/1)</label>
+              <label htmlFor="max-feedrate-input" className="block text-[11px] text-[#52605c] mb-1">Max Feed ($110/1)</label>
               <input
                 id="max-feedrate-input"
                 type="number"
                 value={mechParams.maxFeedrate}
                 onChange={(e) => setMechParams(prev => ({ ...prev, maxFeedrate: Number(e.target.value) || 1800 }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-mono tabular-nums text-[#1e2926]"
                 step={100}
                 min={500}
                 max={5000}
               />
             </div>
             <div>
-              <label htmlFor="max-rpm-input" className="block text-[11px] text-slate-400 mb-1">Batas RPM Aman</label>
+              <label htmlFor="max-rpm-input" className="block text-[11px] text-[#52605c] mb-1">Batas RPM Aman</label>
               <input
                 id="max-rpm-input"
                 type="number"
                 value={mechParams.maxSafeRpm ?? 850}
                 onChange={(e) => setMechParams(prev => ({ ...prev, maxSafeRpm: Number(e.target.value) || 850 }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-mono tabular-nums text-[#1e2926]"
                 step={50}
                 min={300}
                 max={2000}
               />
             </div>
             <div>
-              <label htmlFor="grbl-accel-input" className="block text-[11px] text-slate-400 mb-1">Akselerasi ($120/1)</label>
+              <label htmlFor="grbl-accel-input" className="block text-[11px] text-[#52605c] mb-1">Akselerasi ($120/1)</label>
               <input
                 id="grbl-accel-input"
                 type="number"
                 value={mechParams.acceleration ?? 250}
                 onChange={(e) => setMechParams(prev => ({ ...prev, acceleration: Number(e.target.value) || 250 }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-mono tabular-nums text-[#1e2926]"
                 step={25}
                 min={50}
                 max={1500}
               />
             </div>
             <div>
-              <label htmlFor="grbl-jd-input" className="block text-[11px] text-slate-400 mb-1">Junction ($11 mm)</label>
+              <label htmlFor="grbl-jd-input" className="block text-[11px] text-[#52605c] mb-1">Junction ($11 mm)</label>
               <input
                 id="grbl-jd-input"
                 type="number"
                 value={mechParams.junctionDeviation ?? 0.03}
                 onChange={(e) => setMechParams(prev => ({ ...prev, junctionDeviation: Number(e.target.value) || 0.03 }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-mono tabular-nums text-[#1e2926]"
                 step={0.005}
                 min={0.005}
                 max={0.2}
               />
             </div>
             <div className="col-span-2">
-              <label htmlFor="manual-scale-input" className="block text-xs text-slate-400 mb-1">Faktor Skala Manual (Opsional)</label>
+              <label htmlFor="manual-scale-input" className="block text-xs text-[#52605c] mb-1">Faktor Skala Manual (Opsional)</label>
               <input
                 id="manual-scale-input"
                 type="number"
                 value={signalParams.manualScale}
                 onChange={(e) => setSignalParams(prev => ({ ...prev, manualScale: Number(e.target.value) || 1.0 }))}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-1.5 text-sm font-mono tabular-nums text-[#1e2926]"
                 step={0.1}
                 min={0.1}
                 max={50}
@@ -328,4 +328,3 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
     </div>
   );
 };
-

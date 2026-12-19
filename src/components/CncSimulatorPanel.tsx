@@ -174,7 +174,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
       return;
     }
 
-    ctx.fillStyle = '#020617';
+    ctx.fillStyle = '#f3f6f5';
     ctx.fillRect(0, 0, w, h);
 
     // Extra padding for external M-X / M-Y stepper motors
@@ -193,9 +193,9 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
 
     // 1. Outer CNC Aluminum Frame
     const framePad = 14;
-    ctx.fillStyle = '#0f172a';
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 2;
+    ctx.fillStyle = '#e4eae7';
+    ctx.strokeStyle = '#9aa8a3';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.roundRect(
       cx - halfTablePx - framePad,
@@ -208,11 +208,11 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     ctx.stroke();
 
     // Work area surface
-    ctx.fillStyle = '#090d16';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(cx - halfTablePx, cy - halfTablePx, halfTablePx * 2, halfTablePx * 2);
 
     // 2. Coordinate Grid (every 15 mm)
-    ctx.strokeStyle = '#1e293b';
+    ctx.strokeStyle = '#e4eae7';
     ctx.lineWidth = 1;
     const stepMm = 15;
     for (
@@ -235,7 +235,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     }
 
     // Center axes crosshair
-    ctx.strokeStyle = '#334155';
+    ctx.strokeStyle = '#b4c0bc';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(cx, cy - halfTablePx);
@@ -246,19 +246,19 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
 
     // 3. Safe Travel Boundary (±safeLimit mm)
     ctx.save();
-    ctx.strokeStyle = state.isSafe ? 'rgba(245, 158, 11, 0.7)' : '#ef4444';
+    ctx.strokeStyle = state.isSafe ? 'rgba(154, 99, 22, 0.72)' : '#a63a3a';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6, 4]);
     ctx.strokeRect(cx - safePx, cy - safePx, safePx * 2, safePx * 2);
     ctx.restore();
 
-    ctx.fillStyle = state.isSafe ? 'rgba(245, 158, 11, 0.85)' : '#f87171';
+    ctx.fillStyle = state.isSafe ? '#9a6316' : '#a63a3a';
     ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillText(`Batas Aman ±${safeLimit}mm`, cx - safePx + 4, cy - safePx + 12);
 
     // 4. Fixed Y-axis side guide rails
     const railOffset = halfTablePx + 6;
-    ctx.strokeStyle = '#475569';
+    ctx.strokeStyle = '#8b9994';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(cx - railOffset, cy - halfTablePx);
@@ -271,14 +271,14 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     const posY = toPxY(state.y);
 
     // 5. Moving Y-Gantry Bridge
-    ctx.fillStyle = 'rgba(51, 65, 85, 0.55)';
+    ctx.fillStyle = 'rgba(203, 214, 210, 0.58)';
     ctx.fillRect(cx - halfTablePx - 4, posY - 7, halfTablePx * 2 + 8, 14);
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#8b9994';
+    ctx.lineWidth = 1.2;
     ctx.strokeRect(cx - halfTablePx - 4, posY - 7, halfTablePx * 2 + 8, 14);
 
     // Ballscrew thread line along X gantry
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = '#52605c';
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
@@ -294,8 +294,8 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       for (let i = 1; i < trail.length; i++) {
-        const alpha = (i / trail.length) * 0.85;
-        ctx.strokeStyle = `rgba(16, 185, 129, ${alpha.toFixed(2)})`;
+        const alpha = (i / trail.length) * 0.9;
+        ctx.strokeStyle = `rgba(31, 94, 75, ${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.moveTo(toPxX(trail[i - 1].x), toPxY(trail[i - 1].y));
         ctx.lineTo(toPxX(trail[i].x), toPxY(trail[i].y));
@@ -309,16 +309,16 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     ctx.save();
     ctx.translate(posX, posY);
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fillStyle = 'rgba(30, 41, 38, 0.14)';
     ctx.beginPath();
     ctx.roundRect(-platenHalf + 3, -platenHalf + 4, platenHalf * 2, platenHalf * 2, 6);
     ctx.fill();
 
     const grad = ctx.createLinearGradient(-platenHalf, -platenHalf, platenHalf, platenHalf);
-    grad.addColorStop(0, '#334155');
-    grad.addColorStop(1, '#1e293b');
+    grad.addColorStop(0, '#eef2f0');
+    grad.addColorStop(1, '#cfd8d5');
     ctx.fillStyle = grad;
-    ctx.strokeStyle = state.isSafe ? '#10b981' : '#ef4444';
+    ctx.strokeStyle = state.isSafe ? '#1f5e4b' : '#a63a3a';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(-platenHalf, -platenHalf, platenHalf * 2, platenHalf * 2, 6);
@@ -326,7 +326,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     ctx.stroke();
 
     const boltOff = platenHalf - 6;
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#52605c';
     for (const [bx, by] of [
       [-boltOff, -boltOff],
       [boltOff, -boltOff],
@@ -339,15 +339,15 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     }
 
     const blockSize = platenHalf * 0.65;
-    ctx.fillStyle = 'rgba(59, 130, 246, 0.22)';
-    ctx.strokeStyle = '#60a5fa';
-    ctx.lineWidth = 1.5;
+    ctx.fillStyle = 'rgba(46, 91, 122, 0.14)';
+    ctx.strokeStyle = '#2e5b7a';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.roundRect(-blockSize / 2, -blockSize / 2, blockSize, blockSize, 4);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#34d399';
+    ctx.fillStyle = '#1f5e4b';
     ctx.beginPath();
     ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
     ctx.fill();
@@ -356,7 +356,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
 
     if (Math.hypot(posX - cx, posY - cy) > 2) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(59, 130, 246, 0.75)';
+      ctx.strokeStyle = 'rgba(46, 91, 122, 0.78)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
@@ -381,8 +381,8 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     ) => {
       ctx.save();
       ctx.translate(mx, my);
-      ctx.fillStyle = '#1e293b';
-      ctx.strokeStyle = '#475569';
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#8b9994';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.roundRect(-13, -13, 26, 26, 4);
@@ -390,13 +390,13 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
       ctx.stroke();
 
       ctx.strokeStyle = color;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.rotate(angle);
-      ctx.strokeStyle = '#f8fafc';
+      ctx.strokeStyle = '#1e2926';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -404,15 +404,15 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
       ctx.stroke();
       ctx.restore();
 
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#52605c';
       ctx.font = 'bold 10px ui-sans-serif, system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(label, mx, labelPosition === 'top' ? my - 18 : my + 24);
       ctx.textAlign = 'left';
     };
 
-    drawStepper(cx + halfTablePx + framePad + 20, cy, angleX, 'M-X', '#10b981', 'bottom');
-    drawStepper(cx, cy - halfTablePx - framePad - 20, angleY, 'M-Y', '#3b82f6', 'top');
+    drawStepper(cx + halfTablePx + framePad + 20, cy, angleX, 'M-X', '#1f5e4b', 'bottom');
+    drawStepper(cx, cy - halfTablePx - framePad - 20, angleY, 'M-Y', '#2e5b7a', 'top');
 
     ctx.restore();
   };
@@ -656,8 +656,10 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
     return () => observer.disconnect();
   }, [segments, totalDurationSec, safeLimit, mechParams, viewMode, visualZoom, isSerialConnected, liveMachineStatus]);
 
+  const isLockedForLive = isSerialConnected || isRealtimeStreaming;
+
   const handleTogglePlay = () => {
-    if (totalDurationSec <= 0 || isSerialConnected) return;
+    if (totalDurationSec <= 0 || isLockedForLive) return;
     if (elapsedRef.current >= totalDurationSec) {
       elapsedRef.current = 0;
     }
@@ -665,6 +667,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
   };
 
   const handleReset = () => {
+    if (isLockedForLive) return;
     setIsPlaying(false);
     isPlayingRef.current = false;
     elapsedRef.current = 0;
@@ -673,7 +676,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
   };
 
   const handleScrub = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (isSerialConnected) return;
+    if (isLockedForLive) return;
     const pct = Number(e.target.value);
     const nextElapsed = (pct / 100) * totalDurationSec;
     elapsedRef.current = nextElapsed;
@@ -686,68 +689,68 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
   return (
     <section
       aria-label="Simulasi Gerakan Mesin CNC 2-Sumbu"
-      className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-md"
+      className="bg-white border border-[#dce2e0] rounded-xl p-5 sm:p-6"
       data-sim-playing={isPlaying ? 'true' : 'false'}
+      data-sim-locked={isLockedForLive ? 'true' : 'false'}
       data-sim-x={simState.x.toFixed(2)}
       data-sim-y={simState.y.toFixed(2)}
     >
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 pb-3 border-b border-[#eef2f0]">
         <div>
-          <h2 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
-            <Cpu className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-base sm:text-lg font-semibold text-[#1e2926] flex items-center gap-2">
+            <Cpu className="w-5 h-5 text-[#1f5e4b]" />
             Simulasi & Monitor Gerakan Mesin CNC 2-Sumbu
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Mengikuti rekaman MiniSEED aktif ({loadedFileName || 'Simulasi'}) secara virtual, atau sinkron real-time dengan mesin CNC GRBL 1.1 saat terhubung.
+          <p className="text-xs text-[#52605c] mt-0.5">
+            {isRealtimeStreaming
+              ? `Mengikuti streaming realtime ${realtimeLabel || 'SeedLink'}. Kontrol simulasi dan Jog manual dinonaktifkan sementara.`
+              : `Mengikuti rekaman MiniSEED aktif (${loadedFileName || 'Simulasi'}) secara virtual, atau sinkron real-time dengan mesin CNC GRBL 1.1 saat terhubung.`}
           </p>
         </div>
 
         <span
-          className={`text-xs px-3 py-1 rounded-full border font-medium flex items-center gap-1.5 shrink-0 ${
+          className={`text-xs px-3 py-1 rounded-lg border font-medium flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
             isRealtimeStreaming
-              ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40'
+              ? 'bg-[#ecf2f6] text-[#2e5b7a] border-[#b9cdd9]'
               : isSerialConnected
-              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
-              : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+              ? 'bg-[#ebf3f0] text-[#1f5e4b] border-[#b8d0c7]'
+              : 'bg-[#fbf4e6] text-[#9a6316] border-[#e8d1a3]'
           }`}
         >
           {isRealtimeStreaming ? (
             <>
-              <Radio className="w-3.5 h-3.5 text-cyan-300 animate-pulse" />
-              ● Live {realtimeLabel || 'SeedLink'} (Buffer 30 dtk)
+              <Radio className="w-3.5 h-3.5 text-[#2e5b7a]" />
+              ● Mengikuti SeedLink {realtimeLabel || ''}
             </>
           ) : isSerialConnected ? (
             <>
-              <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+              <Radio className="w-3.5 h-3.5 text-[#1f5e4b]" />
               Sinkron CNC Asli ({liveMachineStatus?.state || 'GRBL 1.1'})
             </>
           ) : (
-            <>
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
-              Mode Simulasi Virtual (CNC Tidak Terhubung)
-            </>
+            <span>○ Mode Simulasi Virtual</span>
           )}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Canvas Viewport */}
-        <div className="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+        <div className="lg:col-span-7 bg-[#f6f8f7] border border-[#dce2e0] rounded-xl p-3 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
             <div
               role="group"
               aria-label="Mode Tampilan Mesin CNC"
-              className="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 p-1 rounded-xl"
+              className="inline-flex items-center gap-1 bg-[#eef2f0] border border-[#dce2e0] p-1 rounded-lg"
             >
               <button
                 type="button"
                 onClick={() => setViewMode('iso')}
                 aria-pressed={viewMode === 'iso'}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                   viewMode === 'iso'
-                    ? 'bg-emerald-600 text-white shadow'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#1f5e4b] text-white'
+                    : 'text-[#52605c] hover:text-[#1e2926]'
                 }`}
               >
                 Isometrik 3D
@@ -756,10 +759,10 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
                 type="button"
                 onClick={() => setViewMode('top')}
                 aria-pressed={viewMode === 'top'}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                   viewMode === 'top'
-                    ? 'bg-emerald-600 text-white shadow'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#1f5e4b] text-white'
+                    : 'text-[#52605c] hover:text-[#1e2926]'
                 }`}
               >
                 Tampak Atas 2D
@@ -770,7 +773,7 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
               <div
                 role="group"
                 aria-label="Skala Gerak Visual"
-                className="inline-flex items-center gap-1 text-[11px] text-slate-400"
+                className="inline-flex items-center gap-1 text-[11px] text-[#52605c]"
               >
                 <span className="hidden sm:inline mr-1">Perbesar Gerak:</span>
                 {([1, 4, 8] as const).map((z) => (
@@ -779,10 +782,10 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
                     type="button"
                     onClick={() => setVisualZoom(z)}
                     aria-pressed={visualZoom === z}
-                    className={`px-2 py-1 rounded-lg font-mono text-[11px] border transition-colors cursor-pointer ${
+                    className={`px-2 py-1 rounded-md font-mono tabular-nums text-[11px] border transition-colors cursor-pointer ${
                       visualZoom === z
-                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#fbf4e6] border-[#e8d1a3] text-[#9a6316] font-semibold'
+                        : 'bg-white border-[#dce2e0] text-[#52605c] hover:text-[#1e2926]'
                     }`}
                   >
                     {z}×
@@ -795,21 +798,21 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
           <canvas
             ref={canvasRef}
             data-testid="cnc-simulator-canvas"
-            className="w-full h-80 sm:h-96 block rounded-xl border border-slate-900"
+            className="w-full h-80 sm:h-96 block rounded-lg border border-[#dce2e0]"
           />
         </div>
 
         {/* DRO & Simulation Controls */}
         <div className="lg:col-span-5 flex flex-col gap-4">
           {/* Digital Readout (DRO) */}
-          <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-semibold text-[#52605c]">
                 Digital Readout (DRO)
               </span>
               <span
                 className={`text-xs flex items-center gap-1 font-medium ${
-                  simState.isSafe ? 'text-emerald-400' : 'text-rose-400'
+                  simState.isSafe ? 'text-[#1f5e4b]' : 'text-[#a63a3a]'
                 }`}
               >
                 {simState.isSafe ? (
@@ -825,64 +828,69 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-slate-900 border border-slate-800 rounded-lg p-3">
-                <div className="text-[11px] text-slate-400">Posisi Sumbu X</div>
-                <div className="text-xl font-mono font-bold text-emerald-400 mt-0.5">
+              <div className="bg-white border border-[#dce2e0] rounded-lg p-3">
+                <div className="text-[11px] text-[#52605c]">Posisi Sumbu X</div>
+                <div className="text-xl font-mono tabular-nums font-bold text-[#1f5e4b] mt-0.5">
                   {simState.x >= 0 ? '+' : ''}
-                  {simState.x.toFixed(2)} <span className="text-xs font-normal text-slate-400">mm</span>
+                  {simState.x.toFixed(2)} <span className="text-xs font-normal text-[#6c7a75]">mm</span>
                 </div>
               </div>
-              <div className="bg-slate-900 border border-slate-800 rounded-lg p-3">
-                <div className="text-[11px] text-slate-400">Posisi Sumbu Y</div>
-                <div className="text-xl font-mono font-bold text-blue-400 mt-0.5">
+              <div className="bg-white border border-[#dce2e0] rounded-lg p-3">
+                <div className="text-[11px] text-[#52605c]">Posisi Sumbu Y</div>
+                <div className="text-xl font-mono tabular-nums font-bold text-[#2e5b7a] mt-0.5">
                   {simState.y >= 0 ? '+' : ''}
-                  {simState.y.toFixed(2)} <span className="text-xs font-normal text-slate-400">mm</span>
+                  {simState.y.toFixed(2)} <span className="text-xs font-normal text-[#6c7a75]">mm</span>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-slate-900/70 border border-slate-800/80 rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
-                <span className="text-slate-400 flex items-center gap-1">
-                  <Gauge className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <div className="bg-white border border-[#dce2e0] rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+                <span className="text-[#52605c] flex items-center gap-1">
+                  <Gauge className="w-3.5 h-3.5 text-[#9a6316] shrink-0" />
                   Feedrate
                 </span>
-                <span className="font-mono font-semibold text-slate-200">
+                <span className="font-mono tabular-nums font-semibold text-[#1e2926]">
                   {Math.round(simState.feedrate)} mm/m
                 </span>
               </div>
-              <div className="bg-slate-900/70 border border-slate-800/80 rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
-                <span className="text-slate-400">Waktu</span>
-                <span className="font-mono font-semibold text-slate-200">
+              <div className="bg-white border border-[#dce2e0] rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+                <span className="text-[#52605c]">Waktu</span>
+                <span className="font-mono tabular-nums font-semibold text-[#1e2926]">
                   {simState.elapsedSec.toFixed(1)} / {totalDurationSec.toFixed(1)}s
                 </span>
               </div>
             </div>
 
-            <div className="bg-slate-900/70 border border-slate-800/80 rounded-lg px-3 py-2 font-mono text-[11px] text-slate-300 truncate">
-              <span className="text-slate-500 mr-2">G-Code:</span>
+            <div className="bg-white border border-[#dce2e0] rounded-lg px-3 py-2 font-mono tabular-nums text-[11px] text-[#1e2926] truncate">
+              <span className="text-[#6c7a75] mr-2">G-Code:</span>
               {simState.rawLine}
             </div>
           </div>
 
           {/* Playback Controls */}
-          <div className="bg-slate-800/50 border border-slate-700/60 rounded-xl p-4 space-y-4">
+          <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-4 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleTogglePlay}
-                disabled={segments.length === 0 || isSerialConnected}
-                className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-white transition-colors flex items-center justify-center gap-2 shadow-lg ${
-                  segments.length === 0 || isSerialConnected
-                    ? 'bg-slate-700 text-slate-400 cursor-not-allowed'
+                disabled={segments.length === 0 || isLockedForLive}
+                className={`flex-1 py-2.5 px-4 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
+                  segments.length === 0 || isLockedForLive
+                    ? 'bg-[#e4eae7] text-[#6c7a75] border border-[#dce2e0] cursor-not-allowed'
                     : isPlaying
-                    ? 'bg-amber-600 hover:bg-amber-500 shadow-amber-900/30'
-                    : 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-900/30'
+                    ? 'bg-[#9a6316] hover:bg-[#7a4e10] text-white cursor-pointer'
+                    : 'bg-[#1f5e4b] hover:bg-[#174839] text-white cursor-pointer'
                 }`}
               >
-                {isSerialConnected ? (
+                {isRealtimeStreaming ? (
                   <>
-                    <Radio className="w-4 h-4 animate-pulse" />
+                    <Radio className="w-4 h-4" />
+                    Mengikuti Data Realtime
+                  </>
+                ) : isSerialConnected ? (
+                  <>
+                    <Radio className="w-4 h-4" />
                     Mengikuti Mesin CNC Asli
                   </>
                 ) : isPlaying ? (
@@ -901,8 +909,9 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
               <button
                 type="button"
                 onClick={handleReset}
+                disabled={isLockedForLive}
                 aria-label="Reset Posisi Simulasi ke Nol"
-                className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium text-slate-200 transition-colors flex items-center gap-1.5"
+                className="py-2.5 px-3 bg-white hover:bg-[#eef2f0] border border-[#c2cdc9] rounded-lg text-xs font-medium text-[#1e2926] transition-colors flex items-center gap-1.5 disabled:bg-[#eef2f0] disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset (0,0)
@@ -912,10 +921,11 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
                 type="button"
                 onClick={() => setShowTrail((prev) => !prev)}
                 aria-label="Tampilkan atau sembunyikan jejak gerakan"
-                className={`py-2.5 px-3 border rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 ${
+                aria-pressed={showTrail}
+                className={`py-2.5 px-3 border rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
                   showTrail
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                    : 'bg-slate-800 border-slate-700 text-slate-400'
+                    ? 'bg-[#ebf3f0] border-[#b8d0c7] text-[#1f5e4b]'
+                    : 'bg-white border-[#c2cdc9] text-[#52605c] hover:text-[#1e2926]'
                 }`}
               >
                 {showTrail ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -924,21 +934,21 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
             </div>
 
             {/* Speed & Timeline Scrubber */}
-            <div className="space-y-3">
+            <div className={`space-y-3 ${isLockedForLive ? 'opacity-65' : ''}`}>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400">Kecepatan Animasi:</span>
-                <div className="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-700/70">
+                <span className="text-[#52605c]">Kecepatan Animasi:</span>
+                <div className="flex items-center gap-1 bg-[#eef2f0] p-1 rounded-lg border border-[#dce2e0]">
                   {SPEEDS.map((s) => (
                     <button
                       key={s}
                       type="button"
-                      disabled={isSerialConnected}
+                      disabled={isLockedForLive}
                       onClick={() => setSpeed(s)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-mono tabular-nums font-medium transition-colors ${
                         speed === s
-                          ? 'bg-emerald-600 text-white'
-                          : 'text-slate-400 hover:text-slate-200'
-                      }`}
+                          ? 'bg-[#1f5e4b] text-white'
+                          : 'text-[#52605c] hover:text-[#1e2926]'
+                      } disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer`}
                     >
                       {s}x
                     </button>
@@ -947,9 +957,9 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
               </div>
 
               <div>
-                <div className="flex justify-between text-[11px] text-slate-400 mb-1">
+                <div className="flex justify-between text-[11px] text-[#52605c] mb-1">
                   <label htmlFor="sim-timeline-scrubber">Timeline Simulasi</label>
-                  <span className="font-mono text-emerald-400">{progressPct}%</span>
+                  <span className="font-mono tabular-nums text-[#1f5e4b]">{progressPct}%</span>
                 </div>
                 <input
                   id="sim-timeline-scrubber"
@@ -959,8 +969,8 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
                   step={1}
                   value={progressPct}
                   onChange={handleScrub}
-                  disabled={totalDurationSec <= 0 || isSerialConnected}
-                  className="w-full accent-emerald-500 cursor-pointer"
+                  disabled={totalDurationSec <= 0 || isLockedForLive}
+                  className="w-full accent-[#1f5e4b] cursor-pointer disabled:cursor-not-allowed"
                 />
               </div>
             </div>
@@ -971,6 +981,8 @@ export const CncSimulatorPanel: React.FC<CncSimulatorPanelProps> = ({
             onJog={onJog}
             onGoOrigin={onGoOrigin}
             isConnected={isSerialConnected}
+            disabled={isRealtimeStreaming}
+            disabledNote={isRealtimeStreaming ? 'Terkunci (Realtime)' : undefined}
             maxFeedrate={mechParams.maxFeedrate}
           />
         </div>

@@ -1,1 +1,53 @@
 @import "tailwindcss";
+
+@theme {
+  --color-lab-canvas: #f6f8f7;
+  --color-lab-surface: #ffffff;
+  --color-lab-muted: #eef2f0;
+  --color-lab-subtle: #e4eae7;
+  --color-lab-border: #dce2e0;
+  --color-lab-border-strong: #c2cdc9;
+  --color-lab-ink: #1e2926;
+  --color-lab-ink-muted: #52605c;
+  --color-lab-ink-soft: #6c7a75;
+  --color-pine: #1f5e4b;
+  --color-pine-hover: #174839;
+  --color-pine-soft: #ebf3f0;
+  --color-pine-border: #b8d0c7;
+  --color-steel: #2e5b7a;
+  --color-steel-hover: #244962;
+  --color-steel-soft: #ecf2f6;
+  --color-steel-border: #b9cdd9;
+  --color-ochre: #9a6316;
+  --color-ochre-soft: #fbf4e6;
+  --color-ochre-border: #e8d1a3;
+  --color-brick: #a63a3a;
+  --color-brick-hover: #8a2f2f;
+  --color-brick-soft: #fbecec;
+  --color-brick-border: #e5baba;
+}
+
+@layer base {
+  html {
+    background-color: #f6f8f7;
+    color: #1e2926;
+    font-family: "Plus Jakarta Sans", "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #f6f8f7;
+    color: #1e2926;
+  }
+
+  code, pre, .font-mono {
+    font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  button:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #1f5e4b;
+    outline-offset: 2px;
+  }
+}

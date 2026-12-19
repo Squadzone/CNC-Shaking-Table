@@ -826,6 +826,31 @@ export default function App() {
     openTcpSseSession(station);
   };
 
+  const handleResetSeedlink = useCallback(() => {
+    stopRealtimeStream(true);
+    ringBufferRef.current = createSlidingBuffer(30);
+    causalStateRef.current = null;
+    playoutQueueRef.current = null;
+    lastCausalTimeMsRef.current = 0;
+    lastSlowCommitRef.current = 0;
+    tcpSessionCountRef.current = 0;
+
+    setCatalog([]);
+    setCatalogSource(null);
+    setCatalogError(null);
+    setSelectedStationId(null);
+    setSendToGrbl(false);
+    setGrblRxBytes(0);
+    setNetworkFilter(activePreset.defaultNetworks.join(','));
+    setTelemetry({
+      ...INITIAL_TELEMETRY,
+      statusMessage: 'SeedLink direset. Data kembali ke contoh gempa awal.',
+    });
+
+    const realistic = generateRealisticEarthquake('3c', 24, 100);
+    applyEarthquakeData(realistic, 'IA_BBJI_00_3Komponen_Gempa.mseed');
+  }, [activePreset.defaultNetworks, applyEarthquakeData, stopRealtimeStream]);
+
   const handleJog = useCallback(
     (dx: number, dy: number, feedrate: number) => {
       const curX = isSerialConnected && liveMachineStatus ? liveMachineStatus.x : virtualPosRef.current.x;
@@ -872,19 +897,19 @@ export default function App() {
   }, [isSerialConnected, mechParams.maxFeedrate]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-screen bg-[#f6f8f7] text-[#1e2926] flex flex-col selection:bg-[#1f5e4b] selection:text-white">
       <Header isConnected={isSerialConnected} safeLimit={safeLimit} />
 
       {/* Workspace Navigation Bar */}
       <nav
         aria-label="Navigasi Utama Aplikasi"
-        className="bg-slate-900/70 border-b border-slate-800/80 px-2 sm:px-6 py-2 sticky top-[49px] sm:top-[61px] z-40 backdrop-blur-md"
+        className="bg-white/95 border-b border-[#dce2e0] px-2 sm:px-6 py-2 sticky top-[49px] sm:top-[61px] z-40 backdrop-blur-sm"
       >
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div
             role="tablist"
             aria-label="Langkah Kerja"
-            className="grid grid-cols-5 sm:flex items-center gap-1 sm:gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800"
+            className="grid grid-cols-5 sm:flex items-center gap-1 bg-[#eef2f0] p-1 rounded-lg border border-[#dce2e0]"
           >
             {TABS.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -896,12 +921,12 @@ export default function App() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-xs font-medium transition-all flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 min-w-0 whitespace-nowrap shrink-0 ${
+                  className={`px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-md text-[10px] sm:text-xs font-medium transition-colors flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 min-w-0 whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/50'
+                      ? 'bg-[#1f5e4b] text-white'
                       : isLiveBadge
-                      ? 'text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                      ? 'text-[#2e5b7a] bg-[#ecf2f6] hover:bg-[#dce8f0]'
+                      : 'text-[#52605c] hover:text-[#1e2926] hover:bg-white/80'
                   }`}
                 >
                   {tab.icon}
@@ -914,19 +939,21 @@ export default function App() {
 
           {/* Compact Live Summary Strip */}
           {processingResult && (
-            <div className="hidden sm:flex items-center gap-2 text-[11px] text-slate-400 shrink-0">
+            <div className="hidden sm:flex items-center gap-2.5 text-[11px] font-mono tabular-nums text-[#52605c] shrink-0">
               {isRealtimeStreaming && (
-                <span className="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-mono whitespace-nowrap">
+                <span className="text-[#2e5b7a] font-semibold whitespace-nowrap">
                   ● LIVE {selectedStationId || ''}
                 </span>
               )}
-              <span className="hidden xl:inline truncate max-w-[150px] text-slate-300 font-mono">
+              <span className="hidden xl:inline truncate max-w-[160px] text-[#1e2926]">
                 {loadedFileName}
               </span>
-              <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-emerald-400 font-mono whitespace-nowrap">
+              <span aria-hidden="true" className="hidden xl:inline text-[#c2cdc9]">·</span>
+              <span className="text-[#1f5e4b] whitespace-nowrap">
                 X±{processingResult.maxDispX}mm
               </span>
-              <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-blue-400 font-mono whitespace-nowrap">
+              <span aria-hidden="true" className="text-[#c2cdc9]">/</span>
+              <span className="text-[#2e5b7a] whitespace-nowrap">
                 Y±{processingResult.maxDispY}mm
               </span>
             </div>
@@ -936,7 +963,7 @@ export default function App() {
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6">
         {/* Tab 1: Data & Mechanical Parameters */}
-        <div className={activeTab === 'data' ? 'space-y-6' : 'hidden'}>
+        <div className={activeTab === 'data' ? 'space-y-5' : 'hidden'}>
           <DataPanel
             onLoadSynthetic={handleLoadSynthetic}
             onFileUpload={handleFileUpload}
@@ -960,21 +987,21 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveTab('realtime')}
-              className="py-2.5 px-4 bg-cyan-700/80 hover:bg-cyan-600 border border-cyan-500/40 rounded-xl text-xs font-medium text-white transition-colors"
+              className="py-2.5 px-4 bg-[#2e5b7a] hover:bg-[#244962] rounded-lg text-xs font-medium text-white transition-colors cursor-pointer"
             >
               Mode SeedLink Realtime →
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('charts')}
-              className="py-2.5 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium text-slate-200 transition-colors"
+              className="py-2.5 px-4 bg-white hover:bg-[#eef2f0] border border-[#c2cdc9] rounded-lg text-xs font-medium text-[#1e2926] transition-colors cursor-pointer"
             >
               Lihat Grafik & Spektrum →
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('simulator')}
-              className="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-medium text-white transition-colors shadow-lg shadow-emerald-900/30"
+              className="py-2.5 px-4 bg-[#1f5e4b] hover:bg-[#174839] rounded-lg text-xs font-medium text-white transition-colors cursor-pointer"
             >
               Buka Simulasi & Jog CNC →
             </button>
@@ -983,10 +1010,10 @@ export default function App() {
 
         {/* Tab 2: Graphs & FFT Spectrum */}
         {activeTab === 'charts' && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <Suspense
               fallback={
-                <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">
+                <div className="bg-white border border-[#dce2e0] rounded-xl p-8 text-center text-xs text-[#52605c]">
                   Memuat grafik sinyal dan spektrum FFT...
                 </div>
               }
@@ -1000,7 +1027,7 @@ export default function App() {
         )}
 
         {/* Tab 3: CNC Simulator & Manual Jog (X+ X- Y+ Y-) */}
-        <div className={activeTab === 'simulator' ? 'space-y-6' : 'hidden'}>
+        <div className={activeTab === 'simulator' ? 'space-y-5' : 'hidden'}>
           <CncSimulatorPanel
             result={processingResult}
             mechParams={mechParams}
@@ -1018,7 +1045,7 @@ export default function App() {
         </div>
 
         {/* Tab 4: GRBL 1.1 Serial Control & G-Code */}
-        <div className={activeTab === 'serial' ? 'space-y-6' : 'hidden'}>
+        <div className={activeTab === 'serial' ? 'space-y-5' : 'hidden'}>
           <SerialControlPanel
             result={processingResult}
             mechParams={mechParams}
@@ -1041,7 +1068,7 @@ export default function App() {
         </div>
 
         {/* Tab 5: SeedLink Realtime (Vercel Node.js TCP + Express + FDSNWS Fallback) */}
-        <div className={activeTab === 'realtime' ? 'space-y-6' : 'hidden'}>
+        <div className={activeTab === 'realtime' ? 'space-y-5' : 'hidden'}>
           <SeedlinkRealtimePanel
             selectedPresetId={selectedPresetId}
             onPresetChange={handlePresetChange}
@@ -1063,6 +1090,7 @@ export default function App() {
             telemetry={telemetry}
             onStartStream={handleStartStream}
             onStopStream={() => stopRealtimeStream(false)}
+            onResetAll={handleResetSeedlink}
             isSerialConnected={isSerialConnected}
             sendToGrbl={sendToGrbl}
             onToggleSendToGrbl={setSendToGrbl}
@@ -1073,9 +1101,9 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-900 bg-slate-950 py-4 px-4 text-center text-[11px] text-slate-500 space-y-1">
+      <footer className="border-t border-[#dce2e0] bg-white py-4 px-4 text-center text-[11px] text-[#52605c] space-y-1">
         <p>MiniSEED to CNC GRBL Shaking Table — Kontrol Meja Getar Gempa 2-Sumbu berbasis GRBL 1.1</p>
-        <p className="text-slate-400 font-medium">Created by Yanuar Harry © 2026</p>
+        <p className="text-[#1e2926] font-medium">Created by Yanuar Harry © 2026</p>
       </footer>
     </div>
   );

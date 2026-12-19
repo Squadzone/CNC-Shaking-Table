@@ -1,7 +1,6 @@
 import React, { useRef } from 'react';
-import { Upload, Play, FileText, Download, Layers, Info, AlertCircle } from 'lucide-react';
+import { Upload, Play, FileText, Layers, Info, AlertCircle } from 'lucide-react';
 import { ComponentMapping, SeedChannel, SignalParams } from '../types';
-import { encodeMiniSEED } from '../utils/mseedParser';
 
 interface DataPanelProps {
   onLoadSynthetic: (mode: '3c' | '1c') => void;
@@ -37,34 +36,17 @@ export const DataPanel: React.FC<DataPanelProps> = ({
     }
   };
 
-  const handleDownloadMiniSEED = () => {
-    if (channels.length === 0) return;
-    const bytes = encodeMiniSEED(channels);
-    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-    const blob = new Blob([buffer], { type: 'application/octet-stream' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = loadedFileName?.endsWith('.mseed')
-      ? loadedFileName
-      : `IA_BBJI_${channels.length}C.mseed`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <section
       aria-label="Sumber Data Sinyal Gempa MiniSEED"
-      className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-md"
+      className="bg-white border border-[#dce2e0] rounded-xl p-5 sm:p-6"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <h2 className="text-base sm:text-lg font-semibold text-slate-100 flex items-center gap-2">
-          <Upload className="w-5 h-5 text-emerald-400" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-[#eef2f0]">
+        <h2 className="text-base sm:text-lg font-semibold text-[#1e2926] flex items-center gap-2">
+          <Upload className="w-5 h-5 text-[#1f5e4b] shrink-0" />
           Sumber Data Sinyal Gempa (MiniSEED)
         </h2>
-        <span className="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700 truncate max-w-xs sm:max-w-md">
+        <span className="text-xs font-mono text-[#52605c] truncate max-w-xs sm:max-w-md">
           {loadedFileName ? `Aktif: ${loadedFileName}` : 'Belum ada file'}
         </span>
       </div>
@@ -72,14 +54,14 @@ export const DataPanel: React.FC<DataPanelProps> = ({
       {uploadError && (
         <div
           role="alert"
-          className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2"
+          className="mb-4 p-3 rounded-lg bg-[#fbecec] border border-[#e5baba] text-[#a63a3a] text-xs flex items-center gap-2"
         >
-          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+          <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{uploadError}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
         {/* Upload MiniSEED Box */}
         <div className="flex flex-col">
           <input
@@ -93,30 +75,30 @@ export const DataPanel: React.FC<DataPanelProps> = ({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="h-full border-2 border-dashed border-slate-700 hover:border-emerald-500/60 rounded-xl p-5 text-center cursor-pointer transition-all bg-slate-800/40 hover:bg-slate-800/80 group flex flex-col items-center justify-center gap-2"
+            className="h-full border border-dashed border-[#c2cdc9] hover:border-[#1f5e4b] rounded-lg p-5 text-center cursor-pointer transition-colors bg-[#f6f8f7] hover:bg-[#ebf3f0]/60 group flex flex-col items-center justify-center gap-2"
           >
-            <div className="p-3 bg-slate-800 rounded-full group-hover:bg-emerald-500/10 text-slate-400 group-hover:text-emerald-400 transition-colors">
-              <Upload className="w-6 h-6" />
+            <div className="p-2.5 bg-white border border-[#dce2e0] rounded-lg text-[#52605c] group-hover:text-[#1f5e4b] group-hover:border-[#b8d0c7] transition-colors">
+              <Upload className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-200">
+              <p className="text-sm font-semibold text-[#1e2926]">
                 Upload File MiniSEED (.mseed)
               </p>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#52605c] mt-0.5">
                 Mendukung rekaman 1 atau 3 komponen (Steim-1, Steim-2, Int32/Int16/Float)
               </p>
             </div>
           </button>
         </div>
 
-        {/* Realistic Simulation Box */}
-        <div className="border border-slate-700/80 rounded-xl p-5 bg-gradient-to-br from-slate-800/80 to-slate-900/80 flex flex-col justify-between gap-3">
+        {/* Realistic Simulation Box (without Unduh .mseed button) */}
+        <div className="border border-[#dce2e0] rounded-lg p-5 bg-[#f6f8f7] flex flex-col justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-emerald-400 mb-1 flex items-center gap-1.5">
-              <Play className="w-4 h-4 fill-emerald-400 text-emerald-400" />
+            <h3 className="text-sm font-semibold text-[#1f5e4b] mb-1 flex items-center gap-1.5">
+              <Play className="w-4 h-4 fill-[#1f5e4b] text-[#1f5e4b]" />
               Simulasi Data Gempa Asli (Format MiniSEED)
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#52605c] leading-relaxed">
               Model gelombang seismik nyata stasiun IA.BBJI.00 (fase P, fase S, gelombang permukaan dispersif 1.4–3.2 Hz, dan peluruhan coda).
             </p>
           </div>
@@ -124,7 +106,7 @@ export const DataPanel: React.FC<DataPanelProps> = ({
             <button
               type="button"
               onClick={() => onLoadSynthetic('3c')}
-              className="flex-1 min-w-[160px] py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium rounded-xl text-xs transition-colors shadow-lg shadow-emerald-900/30 flex items-center justify-center gap-1.5"
+              className="flex-1 min-w-[160px] py-2.5 px-3 bg-[#1f5e4b] hover:bg-[#174839] text-white font-medium rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-white" />
               Load Simulasi Gempa (3 Komponen)
@@ -132,18 +114,9 @@ export const DataPanel: React.FC<DataPanelProps> = ({
             <button
               type="button"
               onClick={() => onLoadSynthetic('1c')}
-              className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5"
+              className="py-2.5 px-3 bg-white hover:bg-[#eef2f0] border border-[#c2cdc9] text-[#1e2926] font-medium rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               1 Komponen
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadMiniSEED}
-              disabled={channels.length === 0}
-              className="py-2.5 px-3 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 font-medium rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Unduh .mseed
             </button>
           </div>
         </div>
@@ -151,27 +124,27 @@ export const DataPanel: React.FC<DataPanelProps> = ({
 
       {/* Component Detection & Optimal CNC Axis Mapping */}
       {channels.length > 0 && (
-        <div className="mb-5 p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+        <div className="mb-5 p-4 rounded-lg bg-[#f6f8f7] border border-[#dce2e0] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-              <Layers className="w-4 h-4 text-emerald-400" />
-              Komponen MiniSEED Terdeteksi ({channels.length} Kanal):
+            <div className="text-xs font-semibold text-[#1e2926] flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-[#1f5e4b]" />
+              Komponen MiniSEED Terdeteksi ({channels.length} Kanal)
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {channels.map((ch) => (
-                <span
-                  key={ch.id}
-                  className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300"
-                >
-                  {ch.id} ({ch.samplingRate} Hz)
-                </span>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#52605c] tabular-nums">
+              {channels.map((ch, idx) => (
+                <React.Fragment key={ch.id}>
+                  {idx > 0 && <span aria-hidden="true" className="text-[#c2cdc9]">·</span>}
+                  <span>
+                    {ch.id} ({ch.samplingRate} Hz)
+                  </span>
+                </React.Fragment>
               ))}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="map-x-channel" className="block text-[11px] text-slate-400 mb-1">
+              <label htmlFor="map-x-channel" className="block text-[11px] font-medium text-[#52605c] mb-1">
                 Pemetaan Sumbu X Mesin CNC (Horizontal)
               </label>
               <select
@@ -183,7 +156,7 @@ export const DataPanel: React.FC<DataPanelProps> = ({
                     xChannelId: e.target.value,
                   })
                 }
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-2 text-xs text-[#1e2926] focus:outline-none focus:border-[#1f5e4b]"
               >
                 {channels.map((ch) => (
                   <option key={ch.id} value={ch.id}>
@@ -194,7 +167,7 @@ export const DataPanel: React.FC<DataPanelProps> = ({
             </div>
 
             <div>
-              <label htmlFor="map-y-channel" className="block text-[11px] text-slate-400 mb-1">
+              <label htmlFor="map-y-channel" className="block text-[11px] font-medium text-[#52605c] mb-1">
                 Pemetaan Sumbu Y Mesin CNC (Horizontal)
               </label>
               <select
@@ -206,7 +179,7 @@ export const DataPanel: React.FC<DataPanelProps> = ({
                     yChannelId: e.target.value,
                   })
                 }
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-2 text-xs text-[#1e2926] focus:outline-none focus:border-[#1f5e4b]"
               >
                 <option value="NONE">Diam / 0 mm (Mode Sumbu X Tunggal)</option>
                 {channels.map((ch) => (
@@ -218,24 +191,24 @@ export const DataPanel: React.FC<DataPanelProps> = ({
             </div>
           </div>
 
-          <div className="flex items-start gap-2 text-[11px] text-emerald-300/90 bg-emerald-500/5 border border-emerald-500/20 rounded-lg px-3 py-2">
-            <Info className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 text-[11px] text-[#1f5e4b] bg-[#ebf3f0] border border-[#b8d0c7] rounded-lg px-3 py-2">
+            <Info className="w-3.5 h-3.5 text-[#1f5e4b] shrink-0 mt-0.5" />
             <span>{mapping.recommendationNote}</span>
           </div>
         </div>
       )}
 
       {/* Unit Selection */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-800">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#eef2f0]">
         <div>
-          <label htmlFor="unit-select" className="block text-xs font-medium text-slate-400 mb-1.5">
+          <label htmlFor="unit-select" className="block text-xs font-medium text-[#52605c] mb-1.5">
             Satuan Input Sinyal
           </label>
           <select
             id="unit-select"
             value={signalParams.unit}
             onChange={(e) => setSignalParams((prev) => ({ ...prev, unit: e.target.value as 'counts' | 'ms' }))}
-            className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500"
+            className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-2 text-sm text-[#1e2926] focus:outline-none focus:border-[#1f5e4b]"
           >
             <option value="counts">Counts (Tanpa Kalibrasi)</option>
             <option value="ms">Kecepatan (m/s)</option>
@@ -243,7 +216,7 @@ export const DataPanel: React.FC<DataPanelProps> = ({
         </div>
 
         <div>
-          <label htmlFor="sampling-rate-input" className="block text-xs font-medium text-slate-400 mb-1.5">
+          <label htmlFor="sampling-rate-input" className="block text-xs font-medium text-[#52605c] mb-1.5">
             Sampling Rate (Hz)
           </label>
           <input
@@ -251,16 +224,16 @@ export const DataPanel: React.FC<DataPanelProps> = ({
             type="number"
             value={signalParams.samplingRate}
             onChange={(e) => setSignalParams((prev) => ({ ...prev, samplingRate: Number(e.target.value) || 100 }))}
-            className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500"
+            className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-2 text-sm font-mono tabular-nums text-[#1e2926] focus:outline-none focus:border-[#1f5e4b]"
             min={1}
             max={2000}
           />
         </div>
 
         <div className="flex items-end">
-          <div className="w-full bg-slate-800/60 border border-slate-700/60 rounded-xl px-4 py-2 flex items-center justify-between text-xs text-slate-300">
-            <span>Total Titik Data:</span>
-            <span className="font-bold text-emerald-400 flex items-center gap-1">
+          <div className="w-full bg-[#eef2f0] border border-[#dce2e0] rounded-lg px-4 py-2 flex items-center justify-between text-xs text-[#52605c]">
+            <span>Total Titik Data</span>
+            <span className="font-semibold font-mono tabular-nums text-[#1f5e4b] flex items-center gap-1">
               <FileText className="w-3.5 h-3.5" />
               {dataPointsCount} Sampel
             </span>

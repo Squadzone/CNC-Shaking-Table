@@ -13,14 +13,14 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({ result, safeLimit }) =
 
   if (!result || result.time.length === 0) {
     return (
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-8 text-center shadow-xl">
-        <Activity className="w-10 h-10 text-slate-600 mx-auto mb-3 animate-spin" />
-        <p className="text-slate-400 text-sm">Belum ada data sinyal untuk divisualisasikan. Silakan load simulasi atau upload file.</p>
+      <div className="bg-white border border-[#dce2e0] rounded-xl p-8 text-center">
+        <Activity className="w-9 h-9 text-[#6c7a75] mx-auto mb-3 animate-spin" />
+        <p className="text-[#52605c] text-sm">Belum ada data sinyal untuk divisualisasikan. Silakan load simulasi atau upload file.</p>
       </div>
     );
   }
 
-  // Downsample data for rendering charts smoothly (e.g. max 500 points)
+  // Downsample data for rendering charts smoothly (e.g. max 400 points)
   const step = Math.max(1, Math.floor(result.time.length / 400));
   const chartData = [];
   for (let i = 0; i < result.time.length; i += step) {
@@ -43,43 +43,61 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({ result, safeLimit }) =
     });
   }
 
+  const tooltipStyle = {
+    backgroundColor: '#ffffff',
+    borderColor: '#c2cdc9',
+    color: '#1e2926',
+    borderRadius: '0.5rem',
+    fontSize: '12px',
+    boxShadow: '0 2px 8px rgba(30, 41, 38, 0.08)',
+  };
+
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-md">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+    <div className="bg-white border border-[#dce2e0] rounded-xl p-5 sm:p-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 pb-3 border-b border-[#eef2f0]">
         <div>
-          <h2 className="text-base sm:text-lg font-semibold text-slate-100 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-emerald-400" />
+          <h2 className="text-base sm:text-lg font-semibold text-[#1e2926] flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-[#1f5e4b]" />
             Visualisasi Grafik & Analisis Spektrum
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Frekuensi Dominan: Sumbu X = <span className="text-emerald-400 font-bold">{result.dominantFreqX} Hz</span> | Sumbu Y = <span className="text-blue-400 font-bold">{result.dominantFreqY} Hz</span>
+          <p className="text-xs text-[#52605c] mt-0.5 font-mono tabular-nums">
+            Frekuensi Dominan · X: <span className="text-[#1f5e4b] font-semibold">{result.dominantFreqX} Hz</span> · Y: <span className="text-[#2e5b7a] font-semibold">{result.dominantFreqY} Hz</span>
           </p>
         </div>
 
         {/* Tab Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
+        <div className="flex flex-wrap items-center gap-1 bg-[#eef2f0] p-1 rounded-lg border border-[#dce2e0]">
           <button
+            type="button"
             onClick={() => setActiveTab('displacement')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 ${
-              activeTab === 'displacement' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              activeTab === 'displacement'
+                ? 'bg-[#1f5e4b] text-white'
+                : 'text-[#52605c] hover:text-[#1e2926] hover:bg-white/70'
             }`}
           >
             <Activity className="w-3.5 h-3.5" />
             Posisi CNC (mm)
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('raw')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 ${
-              activeTab === 'raw' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              activeTab === 'raw'
+                ? 'bg-[#1f5e4b] text-white'
+                : 'text-[#52605c] hover:text-[#1e2926] hover:bg-white/70'
             }`}
           >
             <Waves className="w-3.5 h-3.5" />
             Sinyal Mentah
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('fft')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 ${
-              activeTab === 'fft' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              activeTab === 'fft'
+                ? 'bg-[#1f5e4b] text-white'
+                : 'text-[#52605c] hover:text-[#1e2926] hover:bg-white/70'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
@@ -89,76 +107,82 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({ result, safeLimit }) =
       </div>
 
       {/* Chart Containers */}
-      <div className="h-80 w-full bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
+      <div className="h-80 w-full bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 sm:p-4">
         {activeTab === 'displacement' && (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-              <XAxis dataKey="time" stroke="#64748b" fontSize={11} unit="s" />
-              <YAxis stroke="#64748b" fontSize={11} domain={[-safeLimit * 1.2, safeLimit * 1.2]} unit="mm" />
-              <Tooltip 
-                contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '0.75rem', fontSize: '12px' }}
+            <LineChart data={chartData} margin={{ top: 10, right: 24, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#d5ddd9" />
+              <XAxis dataKey="time" stroke="#6c7a75" tick={{ fill: '#52605c', fontSize: 11 }} unit="s" />
+              <YAxis stroke="#6c7a75" tick={{ fill: '#52605c', fontSize: 11 }} domain={[-safeLimit * 1.2, safeLimit * 1.2]} unit="mm" />
+              <Tooltip
+                contentStyle={tooltipStyle}
                 formatter={(val: any) => [`${Number(val || 0).toFixed(2)} mm`]}
               />
-              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-              <ReferenceLine y={safeLimit} stroke="#ef4444" strokeDasharray="4 4" label={{ value: 'Batas +60mm', fill: '#ef4444', fontSize: 10 }} />
-              <ReferenceLine y={-safeLimit} stroke="#ef4444" strokeDasharray="4 4" label={{ value: 'Batas -60mm', fill: '#ef4444', fontSize: 10 }} />
-              <Line type="monotone" dataKey="dispX" name="Posisi Sumbu X (mm)" stroke="#10b981" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="dispY" name="Posisi Sumbu Y (mm)" stroke="#3b82f6" strokeWidth={2} dot={false} />
+              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px', color: '#52605c' }} />
+              <ReferenceLine
+                y={safeLimit}
+                stroke="#a63a3a"
+                strokeDasharray="4 4"
+                label={{ value: `Batas +${safeLimit}mm`, position: 'insideTopRight', fill: '#a63a3a', fontSize: 10 }}
+              />
+              <ReferenceLine
+                y={-safeLimit}
+                stroke="#a63a3a"
+                strokeDasharray="4 4"
+                label={{ value: `Batas -${safeLimit}mm`, position: 'insideBottomRight', fill: '#a63a3a', fontSize: 10 }}
+              />
+              <Line type="monotone" dataKey="dispX" name="Posisi Sumbu X (mm)" stroke="#1f5e4b" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="dispY" name="Posisi Sumbu Y (mm)" stroke="#2e5b7a" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         )}
 
         {activeTab === 'raw' && (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-              <XAxis dataKey="time" stroke="#64748b" fontSize={11} unit="s" />
-              <YAxis stroke="#64748b" fontSize={11} />
-              <Tooltip 
-                contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '0.75rem', fontSize: '12px' }}
-              />
-              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-              <Line type="monotone" dataKey="rawX" name="Sinyal Mentah X" stroke="#10b981" strokeWidth={1.5} dot={false} />
-              <Line type="monotone" dataKey="rawY" name="Sinyal Mentah Y" stroke="#3b82f6" strokeWidth={1.5} dot={false} />
+            <LineChart data={chartData} margin={{ top: 10, right: 24, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#d5ddd9" />
+              <XAxis dataKey="time" stroke="#6c7a75" tick={{ fill: '#52605c', fontSize: 11 }} unit="s" />
+              <YAxis stroke="#6c7a75" tick={{ fill: '#52605c', fontSize: 11 }} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px', color: '#52605c' }} />
+              <Line type="monotone" dataKey="rawX" name="Sinyal Mentah X" stroke="#1f5e4b" strokeWidth={1.5} dot={false} />
+              <Line type="monotone" dataKey="rawY" name="Sinyal Mentah Y" stroke="#2e5b7a" strokeWidth={1.5} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         )}
 
         {activeTab === 'fft' && (
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={fftData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-              <XAxis dataKey="freq" stroke="#64748b" fontSize={11} unit="Hz" domain={[0, 20]} />
-              <YAxis stroke="#64748b" fontSize={11} />
-              <Tooltip 
-                contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '0.75rem', fontSize: '12px' }}
-              />
-              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-              <Line type="monotone" dataKey="magX" name="Amplitudo FFT X" stroke="#10b981" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="magY" name="Amplitudo FFT Y" stroke="#3b82f6" strokeWidth={2} dot={false} />
+            <LineChart data={fftData} margin={{ top: 10, right: 24, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#d5ddd9" />
+              <XAxis dataKey="freq" stroke="#6c7a75" tick={{ fill: '#52605c', fontSize: 11 }} unit="Hz" domain={[0, 20]} />
+              <YAxis stroke="#6c7a75" tick={{ fill: '#52605c', fontSize: 11 }} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px', color: '#52605c' }} />
+              <Line type="monotone" dataKey="magX" name="Amplitudo FFT X" stroke="#1f5e4b" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="magY" name="Amplitudo FFT Y" stroke="#2e5b7a" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         )}
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
-        <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 text-center">
-          <p className="text-xs text-slate-400">Maks. Geser X</p>
-          <p className="text-base font-bold text-emerald-400 mt-0.5">{result.maxDispX} mm</p>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 text-center">
+          <p className="text-xs text-[#52605c]">Maks. Geser X</p>
+          <p className="text-base font-mono tabular-nums font-semibold text-[#1f5e4b] mt-0.5">{result.maxDispX} mm</p>
         </div>
-        <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 text-center">
-          <p className="text-xs text-slate-400">Maks. Geser Y</p>
-          <p className="text-base font-bold text-blue-400 mt-0.5">{result.maxDispY} mm</p>
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 text-center">
+          <p className="text-xs text-[#52605c]">Maks. Geser Y</p>
+          <p className="text-base font-mono tabular-nums font-semibold text-[#2e5b7a] mt-0.5">{result.maxDispY} mm</p>
         </div>
-        <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 text-center">
-          <p className="text-xs text-slate-400">Batas Aman</p>
-          <p className="text-base font-bold text-slate-200 mt-0.5">±{safeLimit} mm</p>
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 text-center">
+          <p className="text-xs text-[#52605c]">Batas Aman</p>
+          <p className="text-base font-mono tabular-nums font-semibold text-[#1e2926] mt-0.5">±{safeLimit} mm</p>
         </div>
-        <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-3 text-center">
-          <p className="text-xs text-slate-400">Baris Clamped Feed</p>
-          <p className={`text-base font-bold mt-0.5 ${result.clampedCount > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 text-center">
+          <p className="text-xs text-[#52605c]">Baris Clamped Feed</p>
+          <p className={`text-base font-mono tabular-nums font-semibold mt-0.5 ${result.clampedCount > 0 ? 'text-[#9a6316]' : 'text-[#1f5e4b]'}`}>
             {result.clampedCount} baris
           </p>
         </div>
