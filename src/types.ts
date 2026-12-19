@@ -23,7 +23,7 @@ export interface SignalParams {
 }
 
 export interface SeedChannel {
-  id: string; // e.g. "IA.BBJI.00.BHE"
+  id: string; // e.g. "XX.SMPL.00.BHE"
   network: string;
   station: string;
   location: string;

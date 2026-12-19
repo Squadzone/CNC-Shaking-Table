@@ -90,8 +90,8 @@ test('parseGrblStatusReport parses WPos, MPos, WCO, and FS fields', () => {
 test('MiniSEED 3-component and 1-component encode/decode round-trip and optimal mapping', () => {
   const eq3 = generateRealisticEarthquake('3c', 6, 100);
   assert.equal(eq3.channels.length, 3);
-  assert.equal(eq3.mapping.xChannelId, 'IA.BBJI.00.BHE');
-  assert.equal(eq3.mapping.yChannelId, 'IA.BBJI.00.BHN');
+  assert.equal(eq3.mapping.xChannelId, 'XX.SMPL.00.BHE');
+  assert.equal(eq3.mapping.yChannelId, 'XX.SMPL.00.BHN');
 
   const mseedBytes = encodeMiniSEED(eq3.channels);
   assert.equal(mseedBytes.length % 512, 0);
@@ -99,13 +99,13 @@ test('MiniSEED 3-component and 1-component encode/decode round-trip and optimal 
   const decoded = parseMiniSEEDBinary(mseedBytes);
   assert.equal(decoded.channels.length, 3);
   assert.equal(decoded.samplingRate, 100);
-  assert.equal(decoded.defaultMapping.xChannelId, 'IA.BBJI.00.BHE');
-  assert.equal(decoded.defaultMapping.yChannelId, 'IA.BBJI.00.BHN');
+  assert.equal(decoded.defaultMapping.xChannelId, 'XX.SMPL.00.BHE');
+  assert.equal(decoded.defaultMapping.yChannelId, 'XX.SMPL.00.BHN');
   assert.deepEqual(decoded.channels[0].samples.slice(0, 50), eq3.channels[0].samples.slice(0, 50));
 
   const eq1 = generateRealisticEarthquake('1c', 6, 100);
   assert.equal(eq1.channels.length, 1);
-  assert.equal(eq1.mapping.xChannelId, 'IA.BBJI.00.BHE');
+  assert.equal(eq1.mapping.xChannelId, 'XX.SMPL.00.BHE');
   assert.equal(eq1.mapping.yChannelId, 'NONE');
   assert.ok(eq1.y.every((v) => v === 0));
 

@@ -195,12 +195,12 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
       case 'connecting':
         return {
           text: '◌ Menghubungkan',
-          cls: 'text-[#2e5b7a] border-[#b9cdd9] bg-[#ecf2f6]',
+          cls: 'text-[#1f5c8a] border-[#b8d2e5] bg-[#eaf2f8]',
         };
       case 'error':
         return {
           text: '✖ Terputus',
-          cls: 'text-[#a63a3a] border-[#e5baba] bg-[#fbecec]',
+          cls: 'text-[#b91c1c] border-[#fecaca] bg-[#fef2f2]',
         };
       default:
         return {
@@ -255,7 +255,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
               onClick={handleResetClick}
               disabled={!canReset}
               aria-label="Reset semua data SeedLink Realtime"
-              className="px-2.5 py-1 rounded-lg border border-[#c2cdc9] bg-[#f6f8f7] hover:bg-[#fbecec] hover:border-[#e5baba] hover:text-[#a63a3a] text-[#52605c] text-[11px] font-medium flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:hover:bg-[#f6f8f7] disabled:hover:border-[#c2cdc9] disabled:hover:text-[#52605c] disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
+              className="px-2.5 py-1 rounded-lg border border-[#c2cdc9] bg-[#f6f8f7] hover:bg-[#fbecec] hover:border-[#e5baba] hover:text-[#b91c1c] text-[#52605c] text-[11px] font-medium flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:hover:bg-[#f6f8f7] disabled:hover:border-[#c2cdc9] disabled:hover:text-[#52605c] disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset SeedLink
@@ -338,7 +338,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
               type="button"
               onClick={onLoadCatalog}
               disabled={catalogLoading || isStreaming}
-              className="w-full h-10 px-4 bg-[#2e5b7a] hover:bg-[#244962] disabled:bg-[#e4eae7] disabled:text-[#6c7a75] text-white text-xs font-medium rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+              className="w-full h-10 px-4 bg-[#1f5c8a] hover:bg-[#18496e] disabled:bg-[#e4eae7] disabled:text-[#6c7a75] text-white text-xs font-medium rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
             >
               {catalogLoading ? (
                 <>
@@ -413,7 +413,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                     Menampilkan <span className="font-mono tabular-nums text-[#1e2926] font-medium">{filteredStations.length}</span> dari{' '}
                     <span className="font-mono tabular-nums text-[#1e2926] font-medium">{catalog.length}</span> stasiun
                     {catalogSource && (
-                      <span className="ml-1.5 text-[#2e5b7a]">
+                      <span className="ml-1.5 text-[#1f5c8a]">
                         · {catalogSource === 'tcp-proxy' ? 'SeedLink TCP' : 'FDSNWS HTTPS'}
                       </span>
                     )}
@@ -444,7 +444,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                 onClick={() => setActiveNetChip('ALL')}
                 className={`px-2 py-1 rounded text-[11px] font-mono border transition-colors cursor-pointer ${
                   activeNetChip === 'ALL'
-                    ? 'bg-[#2e5b7a] text-white border-[#2e5b7a]'
+                    ? 'bg-[#1f5c8a] text-white border-[#1f5c8a]'
                     : 'bg-[#f6f8f7] text-[#52605c] border-[#dce2e0] hover:text-[#1e2926]'
                 }`}
               >
@@ -457,7 +457,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                   onClick={() => setActiveNetChip(net)}
                   className={`px-2 py-1 rounded text-[11px] font-mono border transition-colors cursor-pointer ${
                     activeNetChip === net
-                      ? 'bg-[#2e5b7a] text-white border-[#2e5b7a]'
+                      ? 'bg-[#1f5c8a] text-white border-[#1f5c8a]'
                       : 'bg-[#f6f8f7] text-[#52605c] border-[#dce2e0] hover:text-[#1e2926]'
                   }`}
                 >
@@ -471,7 +471,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
           {catalogError && (
             <div
               role="alert"
-              className="rounded-lg border border-[#e5baba] bg-[#fbecec] p-3.5 text-xs text-[#a63a3a] space-y-2"
+              className="rounded-lg border border-[#e5baba] bg-[#fbecec] p-3.5 text-xs text-[#b91c1c] space-y-2"
             >
               <div className="flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -483,7 +483,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
               <button
                 type="button"
                 onClick={onLoadCatalog}
-                className="px-3 py-1.5 bg-[#a63a3a] hover:bg-[#8a2f2f] text-white rounded-md text-[11px] font-medium transition-colors cursor-pointer"
+                className="px-3 py-1.5 bg-[#b91c1c] hover:bg-[#991b1b] text-white rounded-md text-[11px] font-medium transition-colors cursor-pointer"
               >
                 Coba Lagi
               </button>
@@ -544,7 +544,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                         {st.pair && (
                           <span
                             className={`text-[10px] font-mono shrink-0 ${
-                              st.pair.isPrimaryBh ? 'text-[#1f5e4b]' : 'text-[#9a6316]'
+                              st.pair.isPrimaryBh ? 'text-[#1f5e4b]' : 'text-[#a66804]'
                             }`}
                           >
                             {st.pair.xChannel}/{st.pair.yChannel}
@@ -605,7 +605,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                           className={`text-[11px] font-mono ${
                             selectedStation.pair.isPrimaryBh
                               ? 'text-[#1f5e4b]'
-                              : 'text-[#9a6316]'
+                              : 'text-[#a66804]'
                           }`}
                         >
                           · {selectedStation.pair.pairLabel}
@@ -639,7 +639,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                       <button
                         type="button"
                         onClick={onStopStream}
-                        className="h-10 px-4 bg-[#a63a3a] hover:bg-[#8a2f2f] text-white text-xs font-semibold rounded-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                        className="h-10 px-4 bg-[#b91c1c] hover:bg-[#991b1b] text-white text-xs font-semibold rounded-lg flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <Square className="w-3.5 h-3.5 fill-white" />
                         Hentikan
@@ -654,26 +654,26 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                     className={`rounded-lg border p-3 text-xs flex items-start gap-2.5 ${
                       selectedStation.pair.isPrimaryBh
                         ? 'bg-[#ebf3f0] border-[#b8d0c7] text-[#1e2926]'
-                        : 'bg-[#fbf4e6] border-[#e8d1a3] text-[#7a4e10]'
+                        : 'bg-[#fef8e6] border-[#f2d98c] text-[#a66804]'
                     }`}
                   >
                     <CheckCircle2
                       className={`w-4 h-4 shrink-0 mt-0.5 ${
-                        selectedStation.pair.isPrimaryBh ? 'text-[#1f5e4b]' : 'text-[#9a6316]'
+                        selectedStation.pair.isPrimaryBh ? 'text-[#1f5e4b]' : 'text-[#d99200]'
                       }`}
                     />
                     <div className="space-y-1">
                       <p className="font-semibold">
-                        Pemetaan Otomatis 2-Sumbu Horizontal
+                        Auto Channel Mapping (2-Axis Horizontal)
                       </p>
                       <p className="text-[11px] text-[#52605c]">{selectedStation.pair.note}</p>
                       <div className="flex flex-wrap gap-3 font-mono text-[11px] pt-0.5">
-                        <span className="text-[#1f5e4b] font-medium">
-                          Sumbu X: {selectedStation.network}.{selectedStation.station}.
+                        <span className="text-[#c62828] font-semibold">
+                          Axis X: {selectedStation.network}.{selectedStation.station}.
                           {selectedStation.pair.location}.{selectedStation.pair.xChannel}
                         </span>
-                        <span className="text-[#2e5b7a] font-medium">
-                          Sumbu Y: {selectedStation.network}.{selectedStation.station}.
+                        <span className="text-[#1f5c8a] font-semibold">
+                          Axis Y: {selectedStation.network}.{selectedStation.station}.
                           {selectedStation.pair.location}.{selectedStation.pair.yChannel}
                         </span>
                       </div>
@@ -685,42 +685,42 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3">
                     <span className="block text-[11px] text-[#52605c]">
-                      Latensi Playout
+                      Playout Latency
                     </span>
                     <span className="block font-mono tabular-nums text-base font-semibold text-[#1f5e4b] mt-0.5">
                       {(telemetry.playoutLatencySec ?? 0).toFixed(1)}
-                      <span className="text-[11px] text-[#6c7a75] font-normal ml-1">dtk</span>
+                      <span className="text-[11px] text-[#6c7a75] font-normal ml-1">s</span>
                     </span>
                   </div>
                   <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3">
                     <span className="block text-[11px] text-[#52605c]">
-                      Status Antrean
+                      Queue Status
                     </span>
                     <span
                       className={`block font-mono text-xs font-semibold mt-1.5 ${
                         telemetry.playoutStatus === 'locked'
                           ? 'text-[#1f5e4b]'
                           : telemetry.playoutStatus === 'filling'
-                          ? 'text-[#2e5b7a]'
+                          ? 'text-[#1f5c8a]'
                           : telemetry.playoutStatus === 'underrun'
-                          ? 'text-[#9a6316]'
+                          ? 'text-[#a66804]'
                           : 'text-[#52605c]'
                       }`}
                     >
                       {telemetry.playoutStatus === 'locked'
-                        ? '● Terkunci 60 FPS'
+                        ? '● Locked 60 FPS'
                         : telemetry.playoutStatus === 'filling'
-                        ? '◌ Mengisi'
+                        ? '◌ Buffering'
                         : telemetry.playoutStatus === 'underrun'
-                        ? '▲ Menunggu'
-                        : '○ Siap'}
+                        ? '▲ Waiting'
+                        : '○ Ready'}
                     </span>
                   </div>
                   <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3">
                     <span className="block text-[11px] text-[#52605c]">
                       Paket / Sesi
                     </span>
-                    <span className="block font-mono tabular-nums text-base font-semibold text-[#2e5b7a] mt-0.5">
+                    <span className="block font-mono tabular-nums text-base font-semibold text-[#1f5c8a] mt-0.5">
                       {telemetry.packetCount}
                       {(telemetry.tcpSessionCount ?? 0) > 0 && (
                         <span className="text-[11px] text-[#6c7a75] font-normal ml-1">
@@ -768,16 +768,16 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
 
                 {/* Live dual-axis waveform preview */}
                 <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 space-y-2">
-                  <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <span className="flex items-center gap-1.5 text-[#1e2926] font-medium">
                       <Activity className="w-3.5 h-3.5 text-[#1f5e4b]" />
-                      Pratinjau Gelombang 30 Detik Terakhir
+                      Waveform Preview (30s Window)
                     </span>
-                    <div className="flex items-center gap-3 font-mono text-[10px]">
-                      <span className="text-[#1f5e4b]">
+                    <div className="flex items-center gap-3 font-mono text-[10px] font-semibold">
+                      <span className="text-[#c62828]">
                         — X ({selectedStation.pair?.xChannel || 'BHE'})
                       </span>
-                      <span className="text-[#2e5b7a]">
+                      <span className="text-[#1f5c8a]">
                         — Y ({selectedStation.pair?.yChannel || 'BHN'})
                       </span>
                     </div>
@@ -786,32 +786,32 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                     <div className="space-y-1.5">
                       <svg
                         viewBox="0 0 420 64"
-                        className="w-full h-14 bg-white rounded border border-[#dce2e0]"
+                        className="w-full h-14 bg-white rounded border border-[#f2c4c4]"
                         role="img"
-                        aria-label="Pratinjau gelombang sumbu X"
+                        aria-label="Waveform preview Axis X"
                       >
                         {sparkX && (
                           <path
                             d={sparkX}
                             fill="none"
-                            stroke="#1f5e4b"
-                            strokeWidth="1.5"
+                            stroke="#c62828"
+                            strokeWidth="1.6"
                             vectorEffect="non-scaling-stroke"
                           />
                         )}
                       </svg>
                       <svg
                         viewBox="0 0 420 64"
-                        className="w-full h-14 bg-white rounded border border-[#dce2e0]"
+                        className="w-full h-14 bg-white rounded border border-[#b8d2e5]"
                         role="img"
-                        aria-label="Pratinjau gelombang sumbu Y"
+                        aria-label="Waveform preview Axis Y"
                       >
                         {sparkY && (
                           <path
                             d={sparkY}
                             fill="none"
-                            stroke="#2e5b7a"
-                            strokeWidth="1.5"
+                            stroke="#1f5c8a"
+                            strokeWidth="1.6"
                             vectorEffect="non-scaling-stroke"
                           />
                         )}
@@ -819,7 +819,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                     </div>
                   ) : (
                     <div className="h-24 flex items-center justify-center text-[11px] text-[#6c7a75] border border-dashed border-[#c2cdc9] bg-white rounded">
-                      Gelombang akan tampil otomatis saat paket data masuk.
+                      Waveform akan tampil otomatis saat paket data masuk.
                     </div>
                   )}
                 </div>
@@ -828,7 +828,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                 {telemetry.errorMessage && (
                   <div
                     role="alert"
-                    className="rounded-lg border border-[#e5baba] bg-[#fbecec] p-3 text-xs text-[#a63a3a] flex items-start gap-2"
+                    className="rounded-lg border border-[#e5baba] bg-[#fbecec] p-3 text-xs text-[#b91c1c] flex items-start gap-2"
                   >
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{telemetry.errorMessage}</span>
@@ -864,7 +864,7 @@ export const SeedlinkRealtimePanel: React.FC<SeedlinkRealtimePanelProps> = ({
                       onClick={onOpenSimulator}
                       className="px-3 py-2 bg-[#1f5e4b] hover:bg-[#174839] rounded-lg text-[11px] font-medium text-white transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      Simulator CNC →
+                      Simulasi CNC →
                     </button>
                   </div>
                 </div>

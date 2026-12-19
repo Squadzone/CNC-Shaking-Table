@@ -18,13 +18,22 @@
   --color-steel-hover: #244962;
   --color-steel-soft: #ecf2f6;
   --color-steel-border: #b9cdd9;
-  --color-ochre: #9a6316;
-  --color-ochre-soft: #fbf4e6;
-  --color-ochre-border: #e8d1a3;
-  --color-brick: #a63a3a;
-  --color-brick-hover: #8a2f2f;
-  --color-brick-soft: #fbecec;
-  --color-brick-border: #e5baba;
+  --color-ochre: #a66804;
+  --color-ochre-bright: #d99200;
+  --color-ochre-soft: #fef8e6;
+  --color-ochre-border: #f2d98c;
+  --color-axis-x: #c62828;
+  --color-axis-x-hover: #a61e1e;
+  --color-axis-x-soft: #fdeeee;
+  --color-axis-x-border: #f2c4c4;
+  --color-axis-y: #1f5c8a;
+  --color-axis-y-hover: #18496e;
+  --color-axis-y-soft: #eaf2f8;
+  --color-axis-y-border: #b8d2e5;
+  --color-brick: #b91c1c;
+  --color-brick-hover: #991b1b;
+  --color-brick-soft: #fef2f2;
+  --color-brick-border: #fecaca;
 }
 
 @layer base {

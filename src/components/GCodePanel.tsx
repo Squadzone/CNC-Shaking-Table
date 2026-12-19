@@ -33,14 +33,14 @@ export const GCodePanel: React.FC<GCodePanelProps> = ({ result, maxFeedrate }) =
             Preview & Download G-Code GRBL 1.1
           </h2>
           <p className="text-xs text-[#52605c] mt-0.5 font-mono tabular-nums">
-            Total {result.gcodeLines.length} baris G-Code digenerasi untuk eksekusi meja getar.
+            Total {result.gcodeLines.length} baris G-Code siap dikirim ke shake table.
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleDownload}
-          className="py-2 px-4 bg-[#2e5b7a] hover:bg-[#244962] text-white font-medium rounded-lg text-xs transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
+          className="py-2 px-4 bg-[#1f5c8a] hover:bg-[#18496e] text-white font-medium rounded-lg text-xs transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
         >
           <Download className="w-4 h-4" />
           Download .gcode
@@ -49,12 +49,12 @@ export const GCodePanel: React.FC<GCodePanelProps> = ({ result, maxFeedrate }) =
 
       {/* Warning Alert if clamped */}
       {result.clampedCount > 0 ? (
-        <div className="mb-4 p-3 bg-[#fbf4e6] border border-[#e8d1a3] rounded-lg flex items-start gap-2.5 text-[#7a4e10] text-xs">
-          <AlertTriangle className="w-4 h-4 text-[#9a6316] shrink-0 mt-0.5" />
+        <div className="mb-4 p-3 bg-[#fef8e6] border border-[#f2d98c] rounded-lg flex items-start gap-2.5 text-[#a66804] text-xs">
+          <AlertTriangle className="w-4 h-4 text-[#d99200] shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold">Peringatan Feedrate Terpotong (Clamped)</p>
+            <p className="font-semibold">Peringatan: Feedrate Terpotong (Clamped)</p>
             <p className="mt-0.5 leading-relaxed">
-              Terdapat {result.clampedCount} baris G-Code yang kecepatan perpindahannya melebihi batas ({maxFeedrate} mm/menit) dan telah dibatasi. Aktifkan Auto-Scale Anti-Stall atau turunkan Faktor Skala pada Tab Parameter.
+              Terdapat {result.clampedCount} baris G-Code yang melebihi batas feedrate ({maxFeedrate} mm/min) dan telah dibatasi. Aktifkan Auto-Scale Anti-Stall atau turunkan Scale Factor pada tab Data.
             </p>
           </div>
         </div>
@@ -62,7 +62,7 @@ export const GCodePanel: React.FC<GCodePanelProps> = ({ result, maxFeedrate }) =
         <div className="mb-4 p-3 bg-[#ebf3f0] border border-[#b8d0c7] rounded-lg flex items-center gap-2.5 text-[#1f5e4b] text-xs">
           <CheckCircle2 className="w-4 h-4 text-[#1f5e4b] shrink-0" />
           <span>
-            Semua kecepatan perpindahan G-Code aman tanpa stall (puncak {result.peakRequiredFeedrate} mm/min · {result.peakMotorRpm} RPM · {result.peakStepRateKhz} kHz).
+            Semua kecepatan G-Code aman tanpa stall (peak {result.peakRequiredFeedrate} mm/min · {result.peakMotorRpm} RPM · {result.peakStepRateKhz} kHz).
           </span>
         </div>
       )}
@@ -72,7 +72,7 @@ export const GCodePanel: React.FC<GCodePanelProps> = ({ result, maxFeedrate }) =
         {result.gcodeLines.map((line, idx) => (
           <div key={idx} className="flex items-center gap-3 hover:bg-[#eef2f0] px-2 py-0.5 rounded">
             <span className="text-[#6c7a75] select-none w-10 text-right">{idx + 1}</span>
-            <span className={line.startsWith(';') ? 'text-[#6c7a75] italic' : line.startsWith('G1') ? 'text-[#1f5e4b]' : 'text-[#2e5b7a]'}>
+            <span className={line.startsWith(';') ? 'text-[#6c7a75] italic' : line.startsWith('G1') ? 'text-[#1f5e4b]' : 'text-[#1f5c8a]'}>
               {line}
             </span>
           </div>

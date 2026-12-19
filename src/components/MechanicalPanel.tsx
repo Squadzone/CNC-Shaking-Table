@@ -98,23 +98,23 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
           </div>
         </div>
 
-        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3">
-          <div className="text-[11px] text-[#52605c]">Puncak Putaran Gempa</div>
-          <div className={`text-sm font-mono tabular-nums font-semibold mt-0.5 ${isRpmHigh ? 'text-[#9a6316]' : 'text-[#2e5b7a]'}`}>
+        <div className={`rounded-lg p-3 border ${isRpmHigh ? 'bg-[#fef8e6] border-[#f2d98c]' : 'bg-[#f6f8f7] border-[#dce2e0]'}`}>
+          <div className="text-[11px] text-[#52605c]">Peak Motor RPM</div>
+          <div className={`text-sm font-mono tabular-nums font-semibold mt-0.5 ${isRpmHigh ? 'text-[#a66804]' : 'text-[#1f5c8a]'}`}>
             {result ? `${result.peakMotorRpm} RPM` : '—'}
           </div>
           <div className="text-[10px] font-mono tabular-nums text-[#6c7a75] mt-0.5">
-            {result ? `${result.peakRequiredFeedrate} mm/min puncak` : 'Menunggu data'}
+            {result ? `${result.peakRequiredFeedrate} mm/min peak` : 'Menunggu data'}
           </div>
         </div>
 
-        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3">
-          <div className="text-[11px] text-[#52605c]">Beban Pulsa 2-Sumbu</div>
-          <div className={`text-sm font-mono tabular-nums font-semibold mt-0.5 ${isStepRateHigh ? 'text-[#9a6316]' : 'text-[#1f5e4b]'}`}>
+        <div className={`rounded-lg p-3 border ${isStepRateHigh ? 'bg-[#fef8e6] border-[#f2d98c]' : 'bg-[#f6f8f7] border-[#dce2e0]'}`}>
+          <div className="text-[11px] text-[#52605c]">Step Pulse Load (2-Axis)</div>
+          <div className={`text-sm font-mono tabular-nums font-semibold mt-0.5 ${isStepRateHigh ? 'text-[#a66804]' : 'text-[#1f5e4b]'}`}>
             {result ? `${result.peakStepRateKhz} kHz` : '—'}
           </div>
           <div className="text-[10px] text-[#6c7a75] mt-0.5">
-            {isStepRateHigh ? 'Mendekati batas 30 kHz Uno' : 'Aman (batas Uno ~30 kHz)'}
+            {isStepRateHigh ? '▲ Mendekati batas 30 kHz Uno' : 'Aman (batas Uno ~30 kHz)'}
           </div>
         </div>
       </div>
@@ -161,14 +161,14 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Table & Safety Limits */}
-        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-4">
-          <h3 className="text-xs font-semibold text-[#1e2926] mb-3 flex items-center gap-1.5">
-            <Shield className="w-4 h-4 text-[#9a6316]" />
-            Dimensi & Batas Aman
+        <div className="bg-[#f6f8f7] border border-[#f2d98c] rounded-lg p-4">
+          <h3 className="text-xs font-semibold text-[#a66804] mb-3 flex items-center gap-1.5">
+            <Shield className="w-4 h-4 text-[#d99200]" />
+            Dimensi & Safety Limit
           </h3>
           <div className="space-y-3">
             <div>
-              <label htmlFor="table-size-input" className="block text-xs text-[#52605c] mb-1">Dimensi Meja Kerja (mm)</label>
+              <label htmlFor="table-size-input" className="block text-xs text-[#52605c] mb-1">Ukuran Shake Table (mm)</label>
               <input
                 id="table-size-input"
                 type="number"
@@ -178,7 +178,7 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="safety-margin-input" className="block text-xs text-[#52605c] mb-1">Margin Keamanan (mm)</label>
+              <label htmlFor="safety-margin-input" className="block text-xs text-[#52605c] mb-1">Safety Margin (mm)</label>
               <input
                 id="safety-margin-input"
                 type="number"
@@ -186,8 +186,8 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
                 onChange={(e) => setMechParams(prev => ({ ...prev, safetyMargin: Number(e.target.value) || 15 }))}
                 className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-1.5 text-sm font-mono tabular-nums text-[#1e2926]"
               />
-              <p className="text-[11px] font-mono tabular-nums text-[#1f5e4b] mt-1">
-                Batas Gerak Efektif: ±{mechParams.tableSize / 2 - mechParams.safetyMargin} mm dari pusat (0,0)
+              <p className="text-[11px] font-mono tabular-nums text-[#a66804] mt-1 font-medium">
+                Safe Travel: ±{mechParams.tableSize / 2 - mechParams.safetyMargin} mm dari (0,0)
               </p>
             </div>
             <div>
@@ -208,8 +208,8 @@ export const MechanicalPanel: React.FC<MechanicalPanelProps> = ({
 
         {/* Mechanical Specs */}
         <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-4">
-          <h3 className="text-xs font-semibold text-[#1e2926] mb-3 flex items-center gap-1.5">
-            <Sliders className="w-4 h-4 text-[#2e5b7a]" />
+          <h3 className="text-xs font-semibold text-[#1f5c8a] mb-3 flex items-center gap-1.5">
+            <Sliders className="w-4 h-4 text-[#1f5c8a]" />
             Transmisi & Driver
           </h3>
           <div className="space-y-3">

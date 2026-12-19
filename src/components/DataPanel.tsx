@@ -91,15 +91,15 @@ export const DataPanel: React.FC<DataPanelProps> = ({
           </button>
         </div>
 
-        {/* Realistic Simulation Box (without Unduh .mseed button) */}
+        {/* Sample MiniSEED Box */}
         <div className="border border-[#dce2e0] rounded-lg p-5 bg-[#f6f8f7] flex flex-col justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-[#1f5e4b] mb-1 flex items-center gap-1.5">
               <Play className="w-4 h-4 fill-[#1f5e4b] text-[#1f5e4b]" />
-              Simulasi Data Gempa Asli (Format MiniSEED)
+              Sample MiniSEED (Synthetic Waveform)
             </h3>
             <p className="text-xs text-[#52605c] leading-relaxed">
-              Model gelombang seismik nyata stasiun IA.BBJI.00 (fase P, fase S, gelombang permukaan dispersif 1.4–3.2 Hz, dan peluruhan coda).
+              Contoh waveform seismik sintetis 100 Hz (P-Wave, S-Wave, Surface Wave dispersif 1.4–3.2 Hz, dan Coda).
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -109,7 +109,7 @@ export const DataPanel: React.FC<DataPanelProps> = ({
               className="flex-1 min-w-[160px] py-2.5 px-3 bg-[#1f5e4b] hover:bg-[#174839] text-white font-medium rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-white" />
-              Load Simulasi Gempa (3 Komponen)
+              Sample MiniSEED (3 Komponen)
             </button>
             <button
               type="button"
@@ -144,8 +144,9 @@ export const DataPanel: React.FC<DataPanelProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="map-x-channel" className="block text-[11px] font-medium text-[#52605c] mb-1">
-                Pemetaan Sumbu X Mesin CNC (Horizontal)
+              <label htmlFor="map-x-channel" className="flex items-center gap-1.5 text-[11px] font-semibold text-[#c62828] mb-1">
+                <span className="inline-block w-2 h-2 rounded-sm bg-[#c62828]" aria-hidden="true" />
+                Channel Mapping — Sumbu X (Horizontal)
               </label>
               <select
                 id="map-x-channel"
@@ -156,19 +157,20 @@ export const DataPanel: React.FC<DataPanelProps> = ({
                     xChannelId: e.target.value,
                   })
                 }
-                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-2 text-xs text-[#1e2926] focus:outline-none focus:border-[#1f5e4b]"
+                className="w-full bg-white border border-[#f2c4c4] rounded-lg px-3 py-2 text-xs text-[#1e2926] focus:outline-none focus:border-[#c62828]"
               >
                 {channels.map((ch) => (
                   <option key={ch.id} value={ch.id}>
-                    {ch.id} — {ch.channel} ({ch.samples.length} sampel)
+                    {ch.id} — {ch.channel} ({ch.samples.length} sample)
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label htmlFor="map-y-channel" className="block text-[11px] font-medium text-[#52605c] mb-1">
-                Pemetaan Sumbu Y Mesin CNC (Horizontal)
+              <label htmlFor="map-y-channel" className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1f5c8a] mb-1">
+                <span className="inline-block w-2 h-2 rounded-sm bg-[#1f5c8a]" aria-hidden="true" />
+                Channel Mapping — Sumbu Y (Horizontal)
               </label>
               <select
                 id="map-y-channel"
@@ -179,12 +181,12 @@ export const DataPanel: React.FC<DataPanelProps> = ({
                     yChannelId: e.target.value,
                   })
                 }
-                className="w-full bg-white border border-[#c2cdc9] rounded-lg px-3 py-2 text-xs text-[#1e2926] focus:outline-none focus:border-[#1f5e4b]"
+                className="w-full bg-white border border-[#b8d2e5] rounded-lg px-3 py-2 text-xs text-[#1e2926] focus:outline-none focus:border-[#1f5c8a]"
               >
                 <option value="NONE">Diam / 0 mm (Mode Sumbu X Tunggal)</option>
                 {channels.map((ch) => (
                   <option key={ch.id} value={ch.id}>
-                    {ch.id} — {ch.channel} ({ch.samples.length} sampel)
+                    {ch.id} — {ch.channel} ({ch.samples.length} sample)
                   </option>
                 ))}
               </select>

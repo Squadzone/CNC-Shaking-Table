@@ -58,10 +58,10 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({ result, safeLimit }) =
         <div>
           <h2 className="text-base sm:text-lg font-semibold text-[#1e2926] flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-[#1f5e4b]" />
-            Visualisasi Grafik & Analisis Spektrum
+            Visualisasi Grafik & FFT Spectrum
           </h2>
           <p className="text-xs text-[#52605c] mt-0.5 font-mono tabular-nums">
-            Frekuensi Dominan · X: <span className="text-[#1f5e4b] font-semibold">{result.dominantFreqX} Hz</span> · Y: <span className="text-[#2e5b7a] font-semibold">{result.dominantFreqY} Hz</span>
+            Dominant Freq · X: <span className="text-[#c62828] font-semibold">{result.dominantFreqX} Hz</span> · Y: <span className="text-[#1f5c8a] font-semibold">{result.dominantFreqY} Hz</span>
           </p>
         </div>
 
@@ -89,7 +89,7 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({ result, safeLimit }) =
             }`}
           >
             <Waves className="w-3.5 h-3.5" />
-            Sinyal Mentah
+            Raw Waveform
           </button>
           <button
             type="button"
@@ -101,13 +101,13 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({ result, safeLimit }) =
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
-            Spektrum FFT
+            FFT Spectrum
           </button>
         </div>
       </div>
 
       {/* Chart Containers */}
-      <div className="h-80 w-full bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 sm:p-4">
+      <div className="h-72 sm:h-80 lg:h-96 w-full bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 sm:p-4">
         {activeTab === 'displacement' && (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 10, right: 24, left: 0, bottom: 0 }}>
@@ -121,18 +121,20 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({ result, safeLimit }) =
               <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px', color: '#52605c' }} />
               <ReferenceLine
                 y={safeLimit}
-                stroke="#a63a3a"
-                strokeDasharray="4 4"
-                label={{ value: `Batas +${safeLimit}mm`, position: 'insideTopRight', fill: '#a63a3a', fontSize: 10 }}
+                stroke="#d99200"
+                strokeDasharray="5 4"
+                strokeWidth={1.5}
+                label={{ value: `Safe Limit +${safeLimit}mm`, position: 'insideTopRight', fill: '#a66804', fontSize: 10 }}
               />
               <ReferenceLine
                 y={-safeLimit}
-                stroke="#a63a3a"
-                strokeDasharray="4 4"
-                label={{ value: `Batas -${safeLimit}mm`, position: 'insideBottomRight', fill: '#a63a3a', fontSize: 10 }}
+                stroke="#d99200"
+                strokeDasharray="5 4"
+                strokeWidth={1.5}
+                label={{ value: `Safe Limit -${safeLimit}mm`, position: 'insideBottomRight', fill: '#a66804', fontSize: 10 }}
               />
-              <Line type="monotone" dataKey="dispX" name="Posisi Sumbu X (mm)" stroke="#1f5e4b" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="dispY" name="Posisi Sumbu Y (mm)" stroke="#2e5b7a" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="dispX" name="Axis X (mm)" stroke="#c62828" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="dispY" name="Axis Y (mm)" stroke="#1f5c8a" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -145,8 +147,8 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({ result, safeLimit }) =
               <YAxis stroke="#6c7a75" tick={{ fill: '#52605c', fontSize: 11 }} />
               <Tooltip contentStyle={tooltipStyle} />
               <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px', color: '#52605c' }} />
-              <Line type="monotone" dataKey="rawX" name="Sinyal Mentah X" stroke="#1f5e4b" strokeWidth={1.5} dot={false} />
-              <Line type="monotone" dataKey="rawY" name="Sinyal Mentah Y" stroke="#2e5b7a" strokeWidth={1.5} dot={false} />
+              <Line type="monotone" dataKey="rawX" name="Raw Waveform X" stroke="#c62828" strokeWidth={1.6} dot={false} />
+              <Line type="monotone" dataKey="rawY" name="Raw Waveform Y" stroke="#1f5c8a" strokeWidth={1.6} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -159,8 +161,8 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({ result, safeLimit }) =
               <YAxis stroke="#6c7a75" tick={{ fill: '#52605c', fontSize: 11 }} />
               <Tooltip contentStyle={tooltipStyle} />
               <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px', color: '#52605c' }} />
-              <Line type="monotone" dataKey="magX" name="Amplitudo FFT X" stroke="#1f5e4b" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="magY" name="Amplitudo FFT Y" stroke="#2e5b7a" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="magX" name="FFT Amplitude X" stroke="#c62828" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="magY" name="FFT Amplitude Y" stroke="#1f5c8a" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -168,21 +170,21 @@ export const ChartsPanel: React.FC<ChartsPanelProps> = ({ result, safeLimit }) =
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 text-center">
-          <p className="text-xs text-[#52605c]">Maks. Geser X</p>
-          <p className="text-base font-mono tabular-nums font-semibold text-[#1f5e4b] mt-0.5">{result.maxDispX} mm</p>
+        <div className="bg-[#fdeeee]/60 border border-[#f2c4c4] rounded-lg p-3 text-center">
+          <p className="text-xs text-[#52605c]">Peak Disp. X</p>
+          <p className="text-base font-mono tabular-nums font-semibold text-[#c62828] mt-0.5">{result.maxDispX} mm</p>
         </div>
-        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 text-center">
-          <p className="text-xs text-[#52605c]">Maks. Geser Y</p>
-          <p className="text-base font-mono tabular-nums font-semibold text-[#2e5b7a] mt-0.5">{result.maxDispY} mm</p>
+        <div className="bg-[#eaf2f8]/60 border border-[#b8d2e5] rounded-lg p-3 text-center">
+          <p className="text-xs text-[#52605c]">Peak Disp. Y</p>
+          <p className="text-base font-mono tabular-nums font-semibold text-[#1f5c8a] mt-0.5">{result.maxDispY} mm</p>
         </div>
-        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 text-center">
-          <p className="text-xs text-[#52605c]">Batas Aman</p>
-          <p className="text-base font-mono tabular-nums font-semibold text-[#1e2926] mt-0.5">±{safeLimit} mm</p>
+        <div className="bg-[#fef8e6] border border-[#f2d98c] rounded-lg p-3 text-center">
+          <p className="text-xs text-[#52605c]">Safe Limit</p>
+          <p className="text-base font-mono tabular-nums font-semibold text-[#a66804] mt-0.5">±{safeLimit} mm</p>
         </div>
-        <div className="bg-[#f6f8f7] border border-[#dce2e0] rounded-lg p-3 text-center">
-          <p className="text-xs text-[#52605c]">Baris Clamped Feed</p>
-          <p className={`text-base font-mono tabular-nums font-semibold mt-0.5 ${result.clampedCount > 0 ? 'text-[#9a6316]' : 'text-[#1f5e4b]'}`}>
+        <div className={`rounded-lg p-3 text-center border ${result.clampedCount > 0 ? 'bg-[#fef8e6] border-[#f2d98c]' : 'bg-[#f6f8f7] border-[#dce2e0]'}`}>
+          <p className="text-xs text-[#52605c]">Clamped Feedrate</p>
+          <p className={`text-base font-mono tabular-nums font-semibold mt-0.5 ${result.clampedCount > 0 ? 'text-[#a66804]' : 'text-[#1f5e4b]'}`}>
             {result.clampedCount} baris
           </p>
         </div>

@@ -410,7 +410,7 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
             Kontrol Serial GRBL 1.1 (Web Serial)
           </h2>
           <p className="text-xs text-[#52605c] mt-0.5">
-            Hubungkan mikrokontroler CNC (Arduino/ESP32) via USB / OTG untuk menggerakkan meja getar.
+            Hubungkan controller CNC (Arduino/ESP32) via USB / OTG untuk menggerakkan shake table.
           </p>
         </div>
 
@@ -482,7 +482,7 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
           <button
             type="button"
             onClick={stopStreaming}
-            className="py-2.5 px-3 bg-[#9a6316] hover:bg-[#7a4e10] text-white rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+            className="py-2.5 px-3 bg-[#d99200] hover:bg-[#a66804] text-white rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Square className="w-3.5 h-3.5 fill-white" />
             Stop Stream
@@ -492,7 +492,7 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
         <button
           type="button"
           onClick={handleSoftReset}
-          className="py-2.5 px-3 bg-[#fbecec] hover:bg-[#f4d8d8] border border-[#e5baba] rounded-lg text-xs font-medium text-[#a63a3a] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+          className="py-2.5 px-3 bg-[#fef2f2] hover:bg-[#fee2e2] border border-[#fecaca] rounded-lg text-xs font-medium text-[#b91c1c] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Soft Reset (^X)
@@ -546,7 +546,7 @@ export const SerialControlPanel: React.FC<SerialControlPanelProps> = ({
           <div className="text-[#6c7a75] text-[11px] font-medium mb-1">Log Serial GRBL 1.1</div>
           {terminalLogs.length === 0 && <div className="text-[#6c7a75]">Belum ada aktivitas log...</div>}
           {terminalLogs.map((log, i) => (
-            <div key={i} className={log.includes('<< ok') ? 'text-[#1f5e4b]' : log.includes('KIRIM') ? 'text-[#2e5b7a]' : 'text-[#52605c]'}>
+            <div key={i} className={log.includes('<< ok') ? 'text-[#1f5e4b]' : log.includes('KIRIM') ? 'text-[#1f5c8a]' : 'text-[#52605c]'}>
               {log}
             </div>
           ))}

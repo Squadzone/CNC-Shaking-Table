@@ -60,11 +60,11 @@ import {
 type WorkspaceTab = 'data' | 'charts' | 'simulator' | 'serial' | 'realtime';
 
 const TABS: Array<{ id: WorkspaceTab; label: string; shortLabel: string; icon: React.ReactNode }> = [
-  { id: 'data', label: '1. Data & Parameter', shortLabel: 'Data', icon: <Sliders className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> },
-  { id: 'charts', label: '2. Grafik & FFT', shortLabel: 'Grafik', icon: <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> },
-  { id: 'simulator', label: '3. Simulasi & Jog CNC', shortLabel: 'CNC', icon: <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> },
-  { id: 'serial', label: '4. Kontrol GRBL & G-Code', shortLabel: 'GRBL', icon: <Usb className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> },
-  { id: 'realtime', label: '5. SeedLink Realtime', shortLabel: 'Live', icon: <Radio className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> },
+  { id: 'data', label: '1. Data & Parameter', shortLabel: 'Data', icon: <Sliders className="w-4 h-4 shrink-0" /> },
+  { id: 'charts', label: '2. Grafik & FFT', shortLabel: 'Grafik', icon: <BarChart3 className="w-4 h-4 shrink-0" /> },
+  { id: 'simulator', label: '3. Simulasi CNC', shortLabel: 'CNC', icon: <Cpu className="w-4 h-4 shrink-0" /> },
+  { id: 'serial', label: '4. Kontrol GRBL & G-Code', shortLabel: 'GRBL', icon: <Usb className="w-4 h-4 shrink-0" /> },
+  { id: 'realtime', label: '5. SeedLink Realtime', shortLabel: 'Live', icon: <Radio className="w-4 h-4 shrink-0" /> },
 ];
 
 const INITIAL_TELEMETRY: RealtimeStreamTelemetry = {
@@ -265,10 +265,10 @@ export default function App() {
     setSignalParams((prev) => ({ ...prev, samplingRate: eq.samplingRate }));
   }, []);
 
-  // Load realistic 3-component MiniSEED earthquake by default on mount
+  // Load realistic 3-component synthetic MiniSEED sample by default on mount
   useEffect(() => {
     const realistic = generateRealisticEarthquake('3c', 24, 100);
-    applyEarthquakeData(realistic, 'IA_BBJI_00_3Komponen_Gempa.mseed');
+    applyEarthquakeData(realistic, 'Sample MiniSEED');
   }, [applyEarthquakeData]);
 
   // Recalculate batch signal processing (Charts, FFT, G-Code export)
@@ -300,10 +300,7 @@ export default function App() {
     causalStateRef.current = null;
     setTelemetry(INITIAL_TELEMETRY);
     const realistic = generateRealisticEarthquake(mode, 24, 100);
-    const label =
-      mode === '3c'
-        ? 'IA_BBJI_00_3Komponen_Gempa.mseed'
-        : 'IA_BBJI_00_1Komponen_BHE.mseed';
+    const label = mode === '3c' ? 'Sample MiniSEED' : 'Sample MiniSEED (1C)';
     applyEarthquakeData(realistic, label);
   };
 
@@ -844,11 +841,11 @@ export default function App() {
     setNetworkFilter(activePreset.defaultNetworks.join(','));
     setTelemetry({
       ...INITIAL_TELEMETRY,
-      statusMessage: 'SeedLink direset. Data kembali ke contoh gempa awal.',
+      statusMessage: 'SeedLink direset. Data kembali ke Sample MiniSEED.',
     });
 
     const realistic = generateRealisticEarthquake('3c', 24, 100);
-    applyEarthquakeData(realistic, 'IA_BBJI_00_3Komponen_Gempa.mseed');
+    applyEarthquakeData(realistic, 'Sample MiniSEED');
   }, [activePreset.defaultNetworks, applyEarthquakeData, stopRealtimeStream]);
 
   const handleJog = useCallback(
@@ -900,16 +897,16 @@ export default function App() {
     <div className="min-h-screen bg-[#f6f8f7] text-[#1e2926] flex flex-col selection:bg-[#1f5e4b] selection:text-white">
       <Header isConnected={isSerialConnected} safeLimit={safeLimit} />
 
-      {/* Workspace Navigation Bar */}
+      {/* Tablet & Desktop Sticky Top Tab Navigation */}
       <nav
         aria-label="Navigasi Utama Aplikasi"
-        className="bg-white/95 border-b border-[#dce2e0] px-2 sm:px-6 py-2 sticky top-[49px] sm:top-[61px] z-40 backdrop-blur-sm"
+        className="hidden sm:block bg-white/95 border-b border-[#dce2e0] px-4 md:px-6 py-2 sticky top-[57px] sm:top-[61px] z-40 backdrop-blur-sm"
       >
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <div
             role="tablist"
             aria-label="Langkah Kerja"
-            className="grid grid-cols-5 sm:flex items-center gap-1 bg-[#eef2f0] p-1 rounded-lg border border-[#dce2e0]"
+            className="flex items-center gap-1 bg-[#eef2f0] p-1 rounded-lg border border-[#dce2e0]"
           >
             {TABS.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -921,17 +918,17 @@ export default function App() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-md text-[10px] sm:text-xs font-medium transition-colors flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 min-w-0 whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 py-2 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
                       ? 'bg-[#1f5e4b] text-white'
                       : isLiveBadge
-                      ? 'text-[#2e5b7a] bg-[#ecf2f6] hover:bg-[#dce8f0]'
+                      ? 'text-[#1f5c8a] bg-[#eaf2f8] hover:bg-[#d8e8f4]'
                       : 'text-[#52605c] hover:text-[#1e2926] hover:bg-white/80'
                   }`}
                 >
                   {tab.icon}
                   <span className="hidden lg:inline">{tab.label}</span>
-                  <span className="lg:hidden truncate">{tab.shortLabel}</span>
+                  <span className="lg:hidden">{tab.shortLabel}</span>
                 </button>
               );
             })}
@@ -939,9 +936,9 @@ export default function App() {
 
           {/* Compact Live Summary Strip */}
           {processingResult && (
-            <div className="hidden sm:flex items-center gap-2.5 text-[11px] font-mono tabular-nums text-[#52605c] shrink-0">
+            <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-[#52605c] shrink-0">
               {isRealtimeStreaming && (
-                <span className="text-[#2e5b7a] font-semibold whitespace-nowrap">
+                <span className="text-[#1f5c8a] font-semibold whitespace-nowrap">
                   ● LIVE {selectedStationId || ''}
                 </span>
               )}
@@ -949,11 +946,11 @@ export default function App() {
                 {loadedFileName}
               </span>
               <span aria-hidden="true" className="hidden xl:inline text-[#c2cdc9]">·</span>
-              <span className="text-[#1f5e4b] whitespace-nowrap">
+              <span className="text-[#c62828] font-semibold whitespace-nowrap">
                 X±{processingResult.maxDispX}mm
               </span>
               <span aria-hidden="true" className="text-[#c2cdc9]">/</span>
-              <span className="text-[#2e5b7a] whitespace-nowrap">
+              <span className="text-[#1f5c8a] font-semibold whitespace-nowrap">
                 Y±{processingResult.maxDispY}mm
               </span>
             </div>
@@ -961,7 +958,25 @@ export default function App() {
         </div>
       </nav>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 pb-20 sm:pb-6">
+        {/* Mobile Non-Sticky Compact Telemetry Strip */}
+        {processingResult && (
+          <div className="sm:hidden flex items-center justify-between gap-2 mb-3 px-3 py-2 rounded-lg bg-white border border-[#dce2e0] text-[11px] font-mono tabular-nums">
+            <span className="truncate text-[#52605c]">
+              {isRealtimeStreaming ? (
+                <span className="text-[#1f5c8a] font-semibold">● LIVE {selectedStationId || ''}</span>
+              ) : (
+                loadedFileName
+              )}
+            </span>
+            <div className="flex items-center gap-1.5 shrink-0 font-semibold">
+              <span className="text-[#c62828]">X±{processingResult.maxDispX}</span>
+              <span className="text-[#c2cdc9]">/</span>
+              <span className="text-[#1f5c8a]">Y±{processingResult.maxDispY}</span>
+            </div>
+          </div>
+        )}
+
         {/* Tab 1: Data & Mechanical Parameters */}
         <div className={activeTab === 'data' ? 'space-y-5' : 'hidden'}>
           <DataPanel
@@ -987,7 +1002,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveTab('realtime')}
-              className="py-2.5 px-4 bg-[#2e5b7a] hover:bg-[#244962] rounded-lg text-xs font-medium text-white transition-colors cursor-pointer"
+              className="py-2.5 px-4 bg-[#1f5c8a] hover:bg-[#18496e] rounded-lg text-xs font-medium text-white transition-colors cursor-pointer"
             >
               Mode SeedLink Realtime →
             </button>
@@ -996,14 +1011,14 @@ export default function App() {
               onClick={() => setActiveTab('charts')}
               className="py-2.5 px-4 bg-white hover:bg-[#eef2f0] border border-[#c2cdc9] rounded-lg text-xs font-medium text-[#1e2926] transition-colors cursor-pointer"
             >
-              Lihat Grafik & Spektrum →
+              Lihat Grafik & FFT →
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('simulator')}
               className="py-2.5 px-4 bg-[#1f5e4b] hover:bg-[#174839] rounded-lg text-xs font-medium text-white transition-colors cursor-pointer"
             >
-              Buka Simulasi & Jog CNC →
+              Buka Simulasi CNC →
             </button>
           </div>
         </div>
@@ -1026,7 +1041,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Tab 3: CNC Simulator & Manual Jog (X+ X- Y+ Y-) */}
+        {/* Tab 3: CNC Simulator (Jog moved exclusively to GRBL tab) */}
         <div className={activeTab === 'simulator' ? 'space-y-5' : 'hidden'}>
           <CncSimulatorPanel
             result={processingResult}
@@ -1039,8 +1054,6 @@ export default function App() {
             isRealtimeStreaming={isRealtimeStreaming}
             realtimeLabel={selectedStationId}
             realtimeQueueRef={playoutQueueRef}
-            onJog={handleJog}
-            onGoOrigin={handleGoOrigin}
           />
         </div>
 
@@ -1101,10 +1114,54 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="border-t border-[#dce2e0] bg-white py-4 px-4 text-center text-[11px] text-[#52605c] space-y-1">
-        <p>MiniSEED to CNC GRBL Shaking Table — Kontrol Meja Getar Gempa 2-Sumbu berbasis GRBL 1.1</p>
+      <footer className="border-t border-[#dce2e0] bg-white py-4 px-4 pb-20 sm:pb-4 text-center text-[11px] text-[#52605c] space-y-1">
+        <p>MiniSEED to CNC GRBL Shaking Table — 2-Axis Shake Table Control (GRBL 1.1)</p>
         <p className="text-[#1e2926] font-medium">Created by Yanuar Harry © 2026</p>
       </footer>
+
+      {/* Mobile Fixed Bottom Navigation Bar (< 640px) */}
+      <nav
+        aria-label="Navigasi Bawah HP"
+        className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t border-[#dce2e0] pb-[env(safe-area-inset-bottom)]"
+      >
+        <div role="tablist" aria-label="Menu Utama HP" className="grid grid-cols-5 h-[58px]">
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            const isLiveBadge = tab.id === 'realtime' && isRealtimeStreaming;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative flex flex-col items-center justify-center gap-1 min-h-[44px] text-[10px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? 'text-[#1f5e4b] font-semibold'
+                    : isLiveBadge
+                    ? 'text-[#1f5c8a] font-semibold'
+                    : 'text-[#52605c]'
+                }`}
+              >
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-3 right-3 h-[2px] rounded-b bg-[#1f5e4b]"
+                  />
+                )}
+                {!isActive && isLiveBadge && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-3 right-3 h-[2px] rounded-b bg-[#1f5c8a]"
+                  />
+                )}
+                {tab.icon}
+                <span>{tab.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

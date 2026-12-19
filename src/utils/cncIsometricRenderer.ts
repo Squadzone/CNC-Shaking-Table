@@ -520,22 +520,22 @@ export function drawIsometricCncMachine(
   const axX = projectIso({ x: 136, y: -128, z: 12.6 }, cam);
   const axY = projectIso({ x: 88, y: -80, z: 12.6 }, cam);
   ctx.save();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#1f5e4b';
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = '#c62828';
   ctx.beginPath();
   ctx.moveTo(axOrigin.x, axOrigin.y);
   ctx.lineTo(axX.x, axX.y);
   ctx.stroke();
-  ctx.fillStyle = '#1f5e4b';
-  ctx.font = 'bold 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillStyle = '#c62828';
+  ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillText('X+', axX.x + 2, axX.y + 8);
 
-  ctx.strokeStyle = '#2e5b7a';
+  ctx.strokeStyle = '#1f5c8a';
   ctx.beginPath();
   ctx.moveTo(axOrigin.x, axOrigin.y);
   ctx.lineTo(axY.x, axY.y);
   ctx.stroke();
-  ctx.fillStyle = '#2e5b7a';
+  ctx.fillStyle = '#1f5c8a';
   ctx.fillText('Y+', axY.x - 16, axY.y - 3);
   ctx.restore();
 
@@ -588,7 +588,7 @@ export function drawIsometricCncMachine(
 
   // 5. X-Axis Back-Left Assembly (Motor M-X, L-Bracket, Jaw Coupler, BK10) — BEHIND X rails!
   drawAluminumPlate(ctx, cam, -172, vy - 26, 46, 34, 52, 6, undefined, 'mid'); // horizontal flange
-  drawNema23Motor(ctx, cam, 'x', vy, 66, -170, angleX, 'M-X', '#1f5e4b');
+  drawNema23Motor(ctx, cam, 'x', vy, 66, -170, angleX, 'M-X', '#c62828');
   drawAluminumPlate(ctx, cam, -170, vy - 26, 46, 7, 52, 42, undefined, 'mid'); // vertical bracket wall
   drawJawCoupler(ctx, cam, 'x', vy, 66, -150, 22, angleX);
   drawIsoBox(ctx, cam, -136, vy - 21, 46, 18, 42, 34, {
@@ -643,12 +643,12 @@ export function drawIsometricCncMachine(
   drawJawCoupler(ctx, cam, 'y', 0, 28, -142, 22, angleY);
   drawAluminumPlate(ctx, cam, -26, -184, 12, 52, 32, 6, undefined, 'base'); // horizontal flange
   drawAluminumPlate(ctx, cam, -26, -159, 12, 52, 7, 42, undefined, 'mid'); // vertical wall
-  drawNema23Motor(ctx, cam, 'y', 0, 28, -159, angleY, 'M-Y', '#2e5b7a');
+  drawNema23Motor(ctx, cam, 'y', 0, 28, -159, angleY, 'M-Y', '#1f5c8a');
 
   // 6. Top Working Table Platen (150 x 150 x 10 mm) — moves in X & Y!
   const platenZ = 69;
   const platenH = 10;
-  const edgeColor = state.isSafe ? 'rgba(31, 94, 75, 0.9)' : '#a63a3a';
+  const edgeColor = state.isSafe ? 'rgba(31, 94, 75, 0.85)' : '#b91c1c';
   drawAluminumPlate(ctx, cam, vx - 75, vy - 75, platenZ, 150, 150, platenH, edgeColor, 'top');
 
   // 5x5 Tapped Mounting Hole Grid matching the reference aluminum photo
@@ -681,8 +681,8 @@ export function drawIsometricCncMachine(
   const sb11 = projectIso({ x: safeLimit, y: safeLimit, z: trailZ }, cam);
   const sb01 = projectIso({ x: -safeLimit, y: safeLimit, z: trailZ }, cam);
   ctx.save();
-  ctx.strokeStyle = state.isSafe ? 'rgba(154, 99, 22, 0.65)' : 'rgba(166, 58, 58, 0.9)';
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = state.isSafe ? 'rgba(217, 146, 0, 0.85)' : 'rgba(185, 28, 28, 0.95)';
+  ctx.lineWidth = 1.6;
   ctx.setLineDash([5, 4]);
   ctx.beginPath();
   ctx.moveTo(sb00.x, sb00.y);
@@ -738,11 +738,11 @@ export function drawIsometricCncMachine(
   }
 
   ctx.save();
-  ctx.fillStyle = state.isSafe ? 'rgba(31, 94, 75, 0.25)' : 'rgba(166, 58, 58, 0.3)';
+  ctx.fillStyle = state.isSafe ? 'rgba(31, 94, 75, 0.25)' : 'rgba(185, 28, 28, 0.3)';
   ctx.beginPath();
   ctx.arc(curP.x, curP.y, 9, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = state.isSafe ? '#1f5e4b' : '#a63a3a';
+  ctx.fillStyle = state.isSafe ? '#1f5e4b' : '#b91c1c';
   ctx.beginPath();
   ctx.arc(curP.x, curP.y, 4, 0, Math.PI * 2);
   ctx.fill();
@@ -756,11 +756,11 @@ export function drawIsometricCncMachine(
   ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillStyle = '#52605c';
   ctx.fillText('SFU1205 / MGN15H · Direct Drive', 10, 16);
-  ctx.fillStyle = visualZoom > 1 ? '#9a6316' : '#6c7a75';
+  ctx.fillStyle = visualZoom > 1 ? '#a66804' : '#6c7a75';
   ctx.fillText(
     visualZoom > 1
-      ? `Skala Gerak Visual: ${visualZoom}× (DRO tetap mm asli)`
-      : 'Skala Gerak Visual: 1× Asli',
+      ? `Visual Zoom: ${visualZoom}× (DRO tetap mm asli)`
+      : 'Visual Zoom: 1× Asli',
     10,
     h - 10
   );

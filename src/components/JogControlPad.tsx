@@ -66,16 +66,16 @@ export const JogControlPad: React.FC<JogControlPadProps> = ({
       </div>
 
       {/* Directional X+ / X- / Y+ / Y- Pad */}
-      <div className="grid grid-cols-3 gap-2 max-w-[230px] mx-auto pt-1">
+      <div className="grid grid-cols-3 gap-2 max-w-[236px] mx-auto pt-1">
         <div />
         <button
           type="button"
           disabled={disabled}
           onClick={() => onJog(0, stepMm, jogFeed)}
           aria-label={`Jog Y+ (${stepMm} mm)`}
-          className="py-2.5 px-3 rounded-lg bg-white hover:bg-[#ecf2f6] border border-[#c2cdc9] hover:border-[#2e5b7a] text-[#1e2926] font-semibold text-xs flex flex-col items-center justify-center gap-0.5 transition-colors disabled:bg-[#eef2f0] disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
+          className="py-2.5 px-3 rounded-lg bg-[#eaf2f8]/60 hover:bg-[#eaf2f8] border border-[#b8d2e5] hover:border-[#1f5c8a] text-[#1f5c8a] font-semibold text-xs flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[48px] disabled:bg-[#eef2f0] disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
         >
-          <ArrowUp className={`w-4 h-4 ${disabled ? 'text-[#6c7a75]' : 'text-[#2e5b7a]'}`} />
+          <ArrowUp className={`w-4 h-4 ${disabled ? 'text-[#6c7a75]' : 'text-[#1f5c8a]'}`} />
           <span>Y+</span>
         </button>
         <div />
@@ -85,9 +85,9 @@ export const JogControlPad: React.FC<JogControlPadProps> = ({
           disabled={disabled}
           onClick={() => onJog(-stepMm, 0, jogFeed)}
           aria-label={`Jog X- (${stepMm} mm)`}
-          className="py-2.5 px-3 rounded-lg bg-white hover:bg-[#ebf3f0] border border-[#c2cdc9] hover:border-[#1f5e4b] text-[#1e2926] font-semibold text-xs flex items-center justify-center gap-1 transition-colors disabled:bg-[#eef2f0] disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
+          className="py-2.5 px-3 rounded-lg bg-[#fdeeee]/60 hover:bg-[#fdeeee] border border-[#f2c4c4] hover:border-[#c62828] text-[#c62828] font-semibold text-xs flex items-center justify-center gap-1 transition-colors min-h-[48px] disabled:bg-[#eef2f0] disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
         >
-          <ArrowLeft className={`w-4 h-4 ${disabled ? 'text-[#6c7a75]' : 'text-[#1f5e4b]'}`} />
+          <ArrowLeft className={`w-4 h-4 ${disabled ? 'text-[#6c7a75]' : 'text-[#c62828]'}`} />
           <span>X-</span>
         </button>
 
@@ -95,10 +95,10 @@ export const JogControlPad: React.FC<JogControlPadProps> = ({
           type="button"
           disabled={disabled}
           onClick={onGoOrigin}
-          aria-label="Kembali ke Pusat (X0 Y0)"
-          className="py-2.5 px-2 rounded-lg bg-[#eef2f0] hover:bg-[#e4eae7] border border-[#c2cdc9] text-[#1e2926] font-medium text-[11px] flex flex-col items-center justify-center gap-0.5 transition-colors disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
+          aria-label="Origin (X0 Y0)"
+          className="py-2.5 px-2 rounded-lg bg-[#fef8e6] hover:bg-[#fcf0c9] border border-[#f2d98c] text-[#a66804] font-semibold text-[11px] flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[48px] disabled:bg-[#eef2f0] disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
         >
-          <Crosshair className={`w-4 h-4 ${disabled ? 'text-[#6c7a75]' : 'text-[#9a6316]'}`} />
+          <Crosshair className={`w-4 h-4 ${disabled ? 'text-[#6c7a75]' : 'text-[#d99200]'}`} />
           <span>X0 Y0</span>
         </button>
 
@@ -107,10 +107,10 @@ export const JogControlPad: React.FC<JogControlPadProps> = ({
           disabled={disabled}
           onClick={() => onJog(stepMm, 0, jogFeed)}
           aria-label={`Jog X+ (${stepMm} mm)`}
-          className="py-2.5 px-3 rounded-lg bg-white hover:bg-[#ebf3f0] border border-[#c2cdc9] hover:border-[#1f5e4b] text-[#1e2926] font-semibold text-xs flex items-center justify-center gap-1 transition-colors disabled:bg-[#eef2f0] disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
+          className="py-2.5 px-3 rounded-lg bg-[#fdeeee]/60 hover:bg-[#fdeeee] border border-[#f2c4c4] hover:border-[#c62828] text-[#c62828] font-semibold text-xs flex items-center justify-center gap-1 transition-colors min-h-[48px] disabled:bg-[#eef2f0] disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
         >
           <span>X+</span>
-          <ArrowRight className={`w-4 h-4 ${disabled ? 'text-[#6c7a75]' : 'text-[#1f5e4b]'}`} />
+          <ArrowRight className={`w-4 h-4 ${disabled ? 'text-[#6c7a75]' : 'text-[#c62828]'}`} />
         </button>
 
         <div />
@@ -119,10 +119,10 @@ export const JogControlPad: React.FC<JogControlPadProps> = ({
           disabled={disabled}
           onClick={() => onJog(0, -stepMm, jogFeed)}
           aria-label={`Jog Y- (${stepMm} mm)`}
-          className="py-2.5 px-3 rounded-lg bg-white hover:bg-[#ecf2f6] border border-[#c2cdc9] hover:border-[#2e5b7a] text-[#1e2926] font-semibold text-xs flex flex-col items-center justify-center gap-0.5 transition-colors disabled:bg-[#eef2f0] disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
+          className="py-2.5 px-3 rounded-lg bg-[#eaf2f8]/60 hover:bg-[#eaf2f8] border border-[#b8d2e5] hover:border-[#1f5c8a] text-[#1f5c8a] font-semibold text-xs flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[48px] disabled:bg-[#eef2f0] disabled:text-[#6c7a75] disabled:border-[#dce2e0] disabled:cursor-not-allowed cursor-pointer"
         >
           <span>Y-</span>
-          <ArrowDown className={`w-4 h-4 ${disabled ? 'text-[#6c7a75]' : 'text-[#2e5b7a]'}`} />
+          <ArrowDown className={`w-4 h-4 ${disabled ? 'text-[#6c7a75]' : 'text-[#1f5c8a]'}`} />
         </button>
         <div />
       </div>

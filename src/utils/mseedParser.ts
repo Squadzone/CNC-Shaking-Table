@@ -118,8 +118,8 @@ function seededNoise(seed: number): number {
 }
 
 /**
- * Generate realistic tectonic earthquake waveform modeled after broadband seismic records
- * (station IA.BBJI.00, 100 Hz, P-wave onset + S-wave + dispersive surface waves + coda decay).
+ * Generate realistic synthetic tectonic earthquake waveform
+ * (100 Hz, P-Wave onset + S-Wave + dispersive Surface Wave + Coda decay).
  */
 export function generateRealisticEarthquake(
   mode: '3c' | '1c' = '3c',
@@ -201,9 +201,9 @@ export function generateRealisticEarthquake(
     mode === '1c'
       ? [
           {
-            id: 'IA.BBJI.00.BHE',
-            network: 'IA',
-            station: 'BBJI',
+            id: 'XX.SMPL.00.BHE',
+            network: 'XX',
+            station: 'SMPL',
             location: '00',
             channel: 'BHE',
             samplingRate,
@@ -212,27 +212,27 @@ export function generateRealisticEarthquake(
         ]
       : [
           {
-            id: 'IA.BBJI.00.BHE',
-            network: 'IA',
-            station: 'BBJI',
+            id: 'XX.SMPL.00.BHE',
+            network: 'XX',
+            station: 'SMPL',
             location: '00',
             channel: 'BHE',
             samplingRate,
             samples: bheSamples,
           },
           {
-            id: 'IA.BBJI.00.BHN',
-            network: 'IA',
-            station: 'BBJI',
+            id: 'XX.SMPL.00.BHN',
+            network: 'XX',
+            station: 'SMPL',
             location: '00',
             channel: 'BHN',
             samplingRate,
             samples: bhnSamples,
           },
           {
-            id: 'IA.BBJI.00.BHZ',
-            network: 'IA',
-            station: 'BBJI',
+            id: 'XX.SMPL.00.BHZ',
+            network: 'XX',
+            station: 'SMPL',
             location: '00',
             channel: 'BHZ',
             samplingRate,
